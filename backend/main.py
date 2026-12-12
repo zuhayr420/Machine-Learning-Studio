@@ -5,6 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from backend.datasets.router import router as datasets_router
 from backend.datasets.store import store
+from backend.preprocessing.router import router as preprocessing_router
 
 app = FastAPI(
     title="ML Studio API",
@@ -24,6 +25,7 @@ app.add_middleware(
 )
 
 app.include_router(datasets_router)
+app.include_router(preprocessing_router)
 
 
 @app.get("/api/health")

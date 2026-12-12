@@ -4,6 +4,7 @@ import Sidebar from './components/Sidebar.jsx'
 import PageHeader from './components/PageHeader.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import DatasetExplorer from './pages/DatasetExplorer.jsx'
+import PreprocessingStudio from './pages/PreprocessingStudio.jsx'
 import { api } from './services/api.js'
 
 function ComingNext({ index, title, description }) {
@@ -66,10 +67,9 @@ export default function App() {
         )
       case 'preprocessing':
         return (
-          <ComingNext
-            index="03"
-            title="Preprocessing Studio"
-            description="Pipeline engine for missing values, encoding, scaling, outlier handling, and train-test split."
+          <PreprocessingStudio
+            activeDataset={activeDataset}
+            onDatasetChange={setActiveDataset}
           />
         )
       case 'algorithms':

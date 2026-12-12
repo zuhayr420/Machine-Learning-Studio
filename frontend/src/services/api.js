@@ -47,4 +47,12 @@ export const api = {
       body: form,
     })
   },
+
+  // Preprocessing
+  applyPreprocessing: (payload) =>
+    request('/api/preprocessing/apply', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
 }
