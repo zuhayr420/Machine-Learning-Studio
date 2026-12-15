@@ -5,6 +5,7 @@ import PageHeader from './components/PageHeader.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import DatasetExplorer from './pages/DatasetExplorer.jsx'
 import PreprocessingStudio from './pages/PreprocessingStudio.jsx'
+import AlgorithmExplorer from './pages/AlgorithmExplorer.jsx'
 import { api } from './services/api.js'
 
 function ComingNext({ index, title, description }) {
@@ -23,6 +24,7 @@ export default function App() {
   const [health, setHealth] = useState(null)
   const [activeDataset, setActiveDataset] = useState(null)
   const [datasetCount, setDatasetCount] = useState(0)
+  const [playgroundAlgo, setPlaygroundAlgo] = useState('linear_regression')
 
   const checkHealth = async () => {
     try {
@@ -74,10 +76,12 @@ export default function App() {
         )
       case 'algorithms':
         return (
-          <ComingNext
-            index="04"
-            title="Algorithm Explorer"
-            description="Centralized registry of ML algorithms with mathematical overview and playground links."
+          <AlgorithmExplorer
+            activeDataset={activeDataset}
+            onOpenPlayground={(playgroundId) => {
+              setPlaygroundAlgo(playgroundId || 'linear_regression')
+              setActivePage('playground')
+            }}
           />
         )
       case 'playground':

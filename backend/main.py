@@ -3,6 +3,8 @@ from __future__ import annotations
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.algorithms.registry import ALGORITHM_REGISTRY
+from backend.algorithms.router import router as algorithms_router
 from backend.datasets.router import router as datasets_router
 from backend.datasets.store import store
 from backend.preprocessing.router import router as preprocessing_router
@@ -26,6 +28,7 @@ app.add_middleware(
 
 app.include_router(datasets_router)
 app.include_router(preprocessing_router)
+app.include_router(algorithms_router)
 
 
 @app.get("/api/health")
@@ -34,4 +37,5 @@ def health_check():
         "status": "ok",
         "engine": "ml-studio",
         "active_dataset": store.active_id,
+        "algorithm_count": len(ALGORITHM_REGISTRY),
     }

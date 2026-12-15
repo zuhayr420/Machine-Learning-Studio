@@ -55,4 +55,14 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
+
+  // Algorithms
+  listAlgorithms: (category = 'all') =>
+    request(`/api/algorithms${category && category !== 'all' ? `?category=${encodeURIComponent(category)}` : ''}`),
+  runAlgorithm: (algoId, payload) =>
+    request(`/api/algorithms/${encodeURIComponent(algoId)}/run`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
 }
