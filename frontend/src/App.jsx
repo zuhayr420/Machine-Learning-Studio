@@ -6,6 +6,7 @@ import Dashboard from './pages/Dashboard.jsx'
 import DatasetExplorer from './pages/DatasetExplorer.jsx'
 import PreprocessingStudio from './pages/PreprocessingStudio.jsx'
 import AlgorithmExplorer from './pages/AlgorithmExplorer.jsx'
+import Playground from './pages/Playground.jsx'
 import { api } from './services/api.js'
 
 function ComingNext({ index, title, description }) {
@@ -85,13 +86,7 @@ export default function App() {
           />
         )
       case 'playground':
-        return (
-          <ComingNext
-            index="05"
-            title="Interactive Playground"
-            description="Step-by-step custom trace engines with live KaTeX mathematics."
-          />
-        )
+        return <Playground initialAlgo={playgroundAlgo} />
       case 'race':
         return (
           <ComingNext

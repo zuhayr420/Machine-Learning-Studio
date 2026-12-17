@@ -65,4 +65,10 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
     }),
+  getPlaygroundTrace: (traceId, params = {}) =>
+    request(`/api/algorithms/playground/${encodeURIComponent(traceId)}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ params }),
+    }),
 }
