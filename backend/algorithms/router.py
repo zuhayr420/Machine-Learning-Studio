@@ -6,6 +6,7 @@ from fastapi import APIRouter, HTTPException, Query
 from pydantic import BaseModel
 
 from backend.datasets.store import store
+from .deep_rl_traces import trace_gridworld_rl, trace_pytorch_mlp
 from .executor import execute_algorithm
 from .playground_traces import (
     trace_decision_tree,
@@ -71,6 +72,27 @@ def get_playground_trace(trace_id: str, payload: PlaygroundTraceRequest):
                 criterion=str(p.get("criterion", "gini")),
                 max_depth=int(p.get("max_depth", 3)),
                 n_samples=int(p.get("n_samples", 90)),
+                seed=int(p.get("seed", 42)),
+            )
+        if trace_id == "mlp":
+            hidden = p.get("hidden_layers", [6, 4])
+            if isinstance(hidden, str):
+                hidden = [int(x.strip()) for x in hidden.split(",") if x.strip().isdigit()]
+            return trace_pytorch_mlp(
+                dataset=str(p.get("dataset", "moons")),
+                hidden_layers=hidden,
+                activation=str(p.get("activation", "tanh")),
+                learning_rate=float(p.get("learning_rate", 0.08)),
+                epochs=int(p.get("epochs", 45)),
+                seed=int(p.get("seed", 42)),
+            )
+        if trace_id in {"q_learning", "sarsa"}:
+            return trace_gridworld_rl(
+                algorithm=trace_id,
+                alpha=float(p.get("alpha", 0.25)),
+                gamma=float(p.get("gamma", 0.9)),
+                epsilon=float(p.get("epsilon", 0.25)),
+                episodes=int(p.get("episodes", 35)),
                 seed=int(p.get("seed", 42)),
             )
         raise HTTPException(status_code=404, detail=f"Playground trace '{trace_id}' not found.")

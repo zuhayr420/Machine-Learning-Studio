@@ -13,6 +13,8 @@ import PlotlyChart, {
   MONO_PALETTE,
   MONO_SYMBOLS,
 } from '../visualizations/PlotlyChart.jsx'
+import NetworkGraph from '../visualizations/NetworkGraph.jsx'
+import GridWorldCanvas from '../visualizations/GridWorldCanvas.jsx'
 import { api } from '../services/api.js'
 
 const PLAYGROUND_ALGOS = [
@@ -21,6 +23,9 @@ const PLAYGROUND_ALGOS = [
   { id: 'logistic_regression', label: 'Logistic Regression' },
   { id: 'perceptron', label: 'Perceptron' },
   { id: 'decision_tree', label: 'Decision Tree' },
+  { id: 'mlp', label: 'PyTorch MLP' },
+  { id: 'q_learning', label: 'Q-Learning (RL)' },
+  { id: 'sarsa', label: 'SARSA (RL)' },
 ]
 
 function TreeNodeView({ node, activeId }) {
@@ -82,6 +87,13 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
   const [kClusters, setKClusters] = useState(3)
   const [criterion, setCriterion] = useState('gini')
   const [maxDepth, setMaxDepth] = useState(3)
+  const [mlpDataset, setMlpDataset] = useState('moons')
+  const [mlpHidden, setMlpHidden] = useState('6,4')
+  const [mlpActivation, setMlpActivation] = useState('tanh')
+  const [rlAlpha, setRlAlpha] = useState(0.25)
+  const [rlGamma, setRlGamma] = useState(0.9)
+  const [rlEpsilon, setRlEpsilon] = useState(0.25)
+  const [rlEpisodes, setRlEpisodes] = useState(35)
   const [seed, setSeed] = useState(42)
 
   const timerRef = useRef(null)
@@ -104,6 +116,17 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
           ? { k: kClusters, seed }
           : targetAlgo === 'decision_tree'
           ? { criterion, max_depth: maxDepth, seed }
+          : targetAlgo === 'mlp'
+          ? {
+              dataset: mlpDataset,
+              hidden_layers: mlpHidden,
+              activation: mlpActivation,
+              learning_rate: Math.max(0.02, lr * 1.6),
+              epochs,
+              seed,
+            }
+          : targetAlgo === 'q_learning' || targetAlgo === 'sarsa'
+          ? { alpha: rlAlpha, gamma: rlGamma, epsilon: rlEpsilon, episodes: rlEpisodes, seed }
           : { learning_rate: Math.max(0.1, lr * 4), epochs, seed }
 
       const res = await api.getPlaygroundTrace(targetAlgo, params)
@@ -268,6 +291,91 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
           </div>
           <div className="border-t border-neutral-800 pt-3 font-mono text-xs text-neutral-300 leading-relaxed">
             {step.note}
+          </div>
+        </div>
+      )
+    }
+    if (trace.algorithm === 'mlp') {
+      return (
+        <div className="space-y-4">
+          <div>
+            <div className="text-[10px] font-mono uppercase text-neutral-500 mb-1">
+              Forward Pass & Activation ({trace.params.activation.toUpperCase()})
+            </div>
+            <MathFormula
+              latex={`a^{[l]} = ${trace.params.activation}\\big(W^{[l]}a^{[l-1]} + b^{[l]}\\big)`}
+              display={true}
+            />
+          </div>
+          <div className="border-t border-neutral-800 pt-3">
+            <div className="text-[10px] font-mono uppercase text-neutral-500 mb-1">
+              BCE Loss & Accuracy
+            </div>
+            <MathFormula
+              latex={`\\mathcal{L} = ${step.loss.toFixed(4)}, \\quad \\text{Acc} = ${(step.accuracy * 100).toFixed(1)}\\%`}
+              display={true}
+            />
+          </div>
+          <div className="border-t border-neutral-800 pt-3 font-mono text-xs space-y-1">
+            <div className="text-[10px] uppercase text-neutral-500 mb-1">
+              Backprop Gradient Norms ‖∇W‖₂
+            </div>
+            {(step.grad_norms || []).map((gn, i) => (
+              <div key={i} className="flex justify-between text-neutral-300 tabular-nums">
+                <span>Layer {i + 1}</span>
+                <span className="text-white">{gn.toFixed(4)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )
+    }
+    if (trace.algorithm === 'q_learning' || trace.algorithm === 'sarsa') {
+      const isQL = trace.algorithm === 'q_learning'
+      return (
+        <div className="space-y-4">
+          <div>
+            <div className="text-[10px] font-mono uppercase text-neutral-500 mb-1">
+              {isQL ? 'Bellman Off-Policy Update' : 'SARSA On-Policy Update'}
+            </div>
+            <MathFormula
+              latex={
+                isQL
+                  ? `Q(s,a) \\leftarrow Q + \\alpha\\big[r + \\gamma \\max_{a'} Q(s',a') - Q\\big]`
+                  : `Q(s,a) \\leftarrow Q + \\alpha\\big[r + \\gamma Q(s',a') - Q\\big]`
+              }
+              display={true}
+            />
+          </div>
+          <div className="border-t border-neutral-800 pt-3 font-mono text-xs space-y-1.5 tabular-nums">
+            <div className="flex justify-between">
+              <span className="text-neutral-500">Transition</span>
+              <span className="text-white">
+                ({step.prev_agent[0]},{step.prev_agent[1]}) → {step.action} → ({step.agent[0]},{step.agent[1]})
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-neutral-500">Step Reward (r)</span>
+              <span className="text-white">{step.reward}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-neutral-500">TD Target</span>
+              <span className="text-white">{step.td_target}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-neutral-500">TD Error (δ)</span>
+              <span className="text-white">{step.td_error}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-neutral-500">Q-Value Update</span>
+              <span className="text-white">
+                {step.old_q} → {step.new_q}
+              </span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-neutral-500">Episode Reward</span>
+              <span className="text-white">{step.episode_reward_so_far}</span>
+            </div>
           </div>
         </div>
       )
@@ -451,6 +559,26 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
       )
     }
 
+    if (trace.algorithm === 'mlp') {
+      return (
+        <div className="space-y-2">
+          <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 px-2">
+            Live Network Topology · Solid = w &gt; 0 · Dashed = w &lt; 0 · Fill = Activation
+          </div>
+          <NetworkGraph
+            architecture={trace.params.architecture}
+            weights={step.weights}
+            activations={step.activations}
+            height={320}
+          />
+        </div>
+      )
+    }
+
+    if (trace.algorithm === 'q_learning' || trace.algorithm === 'sarsa') {
+      return <GridWorldCanvas env={trace.env} step={step} />
+    }
+
     return null
   }
 
@@ -590,6 +718,118 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
             <TreeNodeView node={step.tree} activeId={step.active_node_id} />
           </div>
         </div>
+      )
+    }
+
+    if (trace.algorithm === 'mlp') {
+      const c0 = trace.data.y.reduce((a, v, i) => (v === 0 ? [...a, i] : a), [])
+      const c1 = trace.data.y.reduce((a, v, i) => (v === 1 ? [...a, i] : a), [])
+      return (
+        <div className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-neutral-800">
+          <PlotlyChart
+            height={250}
+            data={[
+              {
+                type: 'contour',
+                x: trace.data.grid_x,
+                y: trace.data.grid_y,
+                z: step.boundary_z,
+                colorscale: [
+                  [0, '#000000'],
+                  [0.5, '#262626'],
+                  [1, '#525252'],
+                ],
+                showscale: false,
+                contours: { start: 0, end: 1, size: 0.25 },
+                line: { width: 0.5, color: '#737373' },
+              },
+              {
+                type: 'scatter',
+                mode: 'markers',
+                name: 'Class 0',
+                x: c0.map((i) => trace.data.x1[i]),
+                y: c0.map((i) => trace.data.x2[i]),
+                marker: { color: '#a3a3a3', symbol: 'square-open', size: 6 },
+              },
+              {
+                type: 'scatter',
+                mode: 'markers',
+                name: 'Class 1',
+                x: c1.map((i) => trace.data.x1[i]),
+                y: c1.map((i) => trace.data.x2[i]),
+                marker: { color: '#ffffff', symbol: 'circle', size: 6 },
+              },
+            ]}
+            layout={{
+              title: { text: 'DECISION PROBABILITY SURFACE', font: { color: '#fff', size: 11 } },
+              xaxis: { title: { text: 'x₁' } },
+              yaxis: { title: { text: 'x₂' } },
+            }}
+          />
+          <PlotlyChart
+            height={250}
+            data={[
+              {
+                type: 'scatter',
+                mode: 'lines',
+                name: 'BCE Loss',
+                x: trace.steps.slice(0, stepIdx + 1).map((s) => s.step),
+                y: trace.steps.slice(0, stepIdx + 1).map((s) => s.loss),
+                line: { color: '#ffffff', width: 2 },
+              },
+              {
+                type: 'scatter',
+                mode: 'lines',
+                name: 'Accuracy',
+                x: trace.steps.slice(0, stepIdx + 1).map((s) => s.step),
+                y: trace.steps.slice(0, stepIdx + 1).map((s) => s.accuracy),
+                yaxis: 'y2',
+                line: { color: '#a3a3a3', width: 1.5, dash: 'dash' },
+              },
+            ]}
+            layout={{
+              title: { text: 'TRAINING LOSS & ACCURACY', font: { color: '#fff', size: 11 } },
+              xaxis: { title: { text: 'Epoch' } },
+              yaxis: { title: { text: 'Loss' } },
+              yaxis2: {
+                title: { text: 'Acc' },
+                overlaying: 'y',
+                side: 'right',
+                range: [0, 1.05],
+                gridcolor: 'rgba(0,0,0,0)',
+                tickfont: { color: '#a3a3a3', size: 10 },
+              },
+            }}
+          />
+        </div>
+      )
+    }
+
+    if (trace.algorithm === 'q_learning' || trace.algorithm === 'sarsa') {
+      const eps = (trace.episode_rewards || []).map((_, i) => i + 1)
+      return (
+        <PlotlyChart
+          height={230}
+          data={[
+            {
+              type: 'scatter',
+              mode: 'lines+markers',
+              name: 'Episode Return',
+              x: eps,
+              y: trace.episode_rewards,
+              line: { color: '#ffffff', width: 1.5 },
+              marker: {
+                color: eps.map((ep) => (ep === step.episode ? '#ffffff' : '#737373')),
+                size: eps.map((ep) => (ep === step.episode ? 9 : 4)),
+              },
+            },
+          ]}
+          layout={{
+            title: { text: 'EPISODE REWARD CURVE', font: { color: '#fff', size: 11 } },
+            xaxis: { title: { text: 'Episode' } },
+            yaxis: { title: { text: 'Total Reward' } },
+          }}
+        />
       )
     }
 
@@ -845,6 +1085,139 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
                       step={1}
                       value={maxDepth}
                       onChange={(e) => setMaxDepth(Number(e.target.value))}
+                      className="w-full"
+                    />
+                  </div>
+                </>
+              )}
+
+              {algoId === 'mlp' && (
+                <>
+                  <div>
+                    <div className="text-neutral-400 mb-1.5">Dataset</div>
+                    <div className="grid grid-cols-3 border border-neutral-800 divide-x divide-neutral-800">
+                      {['moons', 'circles', 'xor'].map((d) => (
+                        <button
+                          key={d}
+                          onClick={() => setMlpDataset(d)}
+                          className={`py-1.5 uppercase cursor-pointer ${
+                            mlpDataset === d
+                              ? 'bg-white text-black font-medium'
+                              : 'text-neutral-400 hover:text-white'
+                          }`}
+                        >
+                          {d}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-neutral-400 mb-1.5">Activation</div>
+                    <div className="grid grid-cols-3 border border-neutral-800 divide-x divide-neutral-800">
+                      {['tanh', 'relu', 'sigmoid'].map((act) => (
+                        <button
+                          key={act}
+                          onClick={() => setMlpActivation(act)}
+                          className={`py-1.5 uppercase cursor-pointer ${
+                            mlpActivation === act
+                              ? 'bg-white text-black font-medium'
+                              : 'text-neutral-400 hover:text-white'
+                          }`}
+                        >
+                          {act}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <div className="text-neutral-400 mb-1.5">Hidden Layers (CSV)</div>
+                    <select
+                      value={mlpHidden}
+                      onChange={(e) => setMlpHidden(e.target.value)}
+                      className="w-full bg-black border border-neutral-800 text-white px-3 py-1.5 text-xs font-mono"
+                    >
+                      <option value="4">[4] — Single Layer</option>
+                      <option value="6,4">[6, 4] — Two Layers</option>
+                      <option value="8,6,4">[8, 6, 4] — Deep 3-Layer</option>
+                    </select>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-neutral-400 mb-1">
+                      <span>Epochs</span>
+                      <span className="text-white tabular-nums">{epochs}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={15}
+                      max={90}
+                      step={5}
+                      value={epochs}
+                      onChange={(e) => setEpochs(Number(e.target.value))}
+                      className="w-full"
+                    />
+                  </div>
+                </>
+              )}
+
+              {(algoId === 'q_learning' || algoId === 'sarsa') && (
+                <>
+                  <div>
+                    <div className="flex justify-between text-neutral-400 mb-1">
+                      <span>Learning Rate (α)</span>
+                      <span className="text-white tabular-nums">{rlAlpha.toFixed(2)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.05}
+                      max={0.9}
+                      step={0.05}
+                      value={rlAlpha}
+                      onChange={(e) => setRlAlpha(Number(e.target.value))}
+                      className="w-full"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-neutral-400 mb-1">
+                      <span>Discount Factor (γ)</span>
+                      <span className="text-white tabular-nums">{rlGamma.toFixed(2)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.5}
+                      max={0.99}
+                      step={0.01}
+                      value={rlGamma}
+                      onChange={(e) => setRlGamma(Number(e.target.value))}
+                      className="w-full"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-neutral-400 mb-1">
+                      <span>Exploration (ε)</span>
+                      <span className="text-white tabular-nums">{rlEpsilon.toFixed(2)}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={0.05}
+                      max={0.6}
+                      step={0.05}
+                      value={rlEpsilon}
+                      onChange={(e) => setRlEpsilon(Number(e.target.value))}
+                      className="w-full"
+                    />
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-neutral-400 mb-1">
+                      <span>Episodes</span>
+                      <span className="text-white tabular-nums">{rlEpisodes}</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={15}
+                      max={70}
+                      step={5}
+                      value={rlEpisodes}
+                      onChange={(e) => setRlEpisodes(Number(e.target.value))}
                       className="w-full"
                     />
                   </div>
