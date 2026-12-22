@@ -1,24 +1,13 @@
 import React, { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Sidebar from './components/Sidebar.jsx'
-import PageHeader from './components/PageHeader.jsx'
 import Dashboard from './pages/Dashboard.jsx'
 import DatasetExplorer from './pages/DatasetExplorer.jsx'
 import PreprocessingStudio from './pages/PreprocessingStudio.jsx'
 import AlgorithmExplorer from './pages/AlgorithmExplorer.jsx'
 import Playground from './pages/Playground.jsx'
+import AlgorithmRace from './pages/AlgorithmRace.jsx'
 import { api } from './services/api.js'
-
-function ComingNext({ index, title, description }) {
-  return (
-    <div className="flex flex-col min-h-screen">
-      <PageHeader index={index} title={title} subtitle={description} />
-      <div className="p-8 font-mono text-xs text-neutral-500">
-        Module scheduled in upcoming build milestone.
-      </div>
-    </div>
-  )
-}
 
 export default function App() {
   const [activePage, setActivePage] = useState('dashboard')
@@ -88,13 +77,7 @@ export default function App() {
       case 'playground':
         return <Playground initialAlgo={playgroundAlgo} />
       case 'race':
-        return (
-          <ComingNext
-            index="06"
-            title="Algorithm Race"
-            description="Multi-model benchmark, evaluation metrics, and SQLite experiment history."
-          />
-        )
+        return <AlgorithmRace activeDataset={activeDataset} />
       default:
         return null
     }

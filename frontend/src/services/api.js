@@ -71,4 +71,22 @@ export const api = {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ params }),
     }),
+
+  // Evaluation, Race & SQLite Experiments
+  evaluateModel: (payload) =>
+    request('/api/evaluate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  runRace: (payload) =>
+    request('/api/race', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+  listExperiments: (limit = 25) =>
+    request(`/api/experiments?limit=${limit}`),
+  deleteExperiment: (id) =>
+    request(`/api/experiments/${id}`, { method: 'DELETE' }),
 }
