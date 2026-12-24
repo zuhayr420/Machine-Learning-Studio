@@ -1,8 +1,12 @@
 import React from 'react'
+import { useTheme } from '../context/ThemeContext.jsx'
 
 const ARROWS = ['↑', '↓', '←', '→']
 
 export default function GridWorldCanvas({ env, step }) {
+  const { theme } = useTheme()
+  const isLight = theme === 'light'
+
   if (!env || !step) {
     return (
       <div className="h-[340px] flex items-center justify-center font-mono text-xs text-neutral-500">
@@ -41,33 +45,34 @@ export default function GridWorldCanvas({ env, step }) {
             const pIdx = policy?.[r]?.[c] ?? 0
             const intensity = Math.max(0, Math.min(1, qv / maxVal))
 
-            let bgStyle = '#000000'
-            let fgClass = 'text-neutral-300'
+            let bgStyle = isLight ? '#ffffff' : '#000000'
+            let fgStyle = isLight ? '#262626' : '#d4d4d4'
 
             if (wall) {
-              bgStyle = '#1f1f1f'
-              fgClass = 'text-neutral-600'
+              bgStyle = isLight ? '#e5e5e5' : '#1f1f1f'
+              fgStyle = isLight ? '#737373' : '#525252'
             } else if (agent) {
-              bgStyle = '#ffffff'
-              fgClass = 'text-black'
+              bgStyle = '#3b82f6'
+              fgStyle = '#ffffff'
             } else if (gCell) {
-              bgStyle = '#262626'
-              fgClass = 'text-white'
+              bgStyle = isLight ? '#d1fae5' : '#064e3b'
+              fgStyle = isLight ? '#065f46' : '#a7f3d0'
             } else if (hCell) {
-              bgStyle = '#171717'
-              fgClass = 'text-neutral-400'
+              bgStyle = isLight ? '#fee2e2' : '#450a0a'
+              fgStyle = isLight ? '#991b1b' : '#fca5a5'
             } else if (qv > 0) {
-              const shade = Math.round(intensity * 55)
-              bgStyle = `rgb(${shade},${shade},${shade})`
+              const alpha = (0.08 + intensity * 0.34).toFixed(2)
+              bgStyle = `rgba(16, 185, 129, ${alpha})`
+              fgStyle = isLight ? '#064e3b' : '#d1fae5'
             }
 
             return (
               <div
                 key={key}
-                style={{ backgroundColor: bgStyle }}
-                className={`h-[68px] border-r border-b border-neutral-800 flex flex-col items-center justify-between p-1.5 font-mono tabular-nums transition-colors ${fgClass}`}
+                style={{ backgroundColor: bgStyle, color: fgStyle }}
+                className="h-[68px] border-r border-b border-neutral-800 flex flex-col items-center justify-between p-1.5 font-mono tabular-nums transition-colors"
               >
-                <div className="w-full flex justify-between text-[9px] uppercase opacity-70">
+                <div className="w-full flex justify-between text-[9px] uppercase opacity-80">
                   <span>
                     {wall
                       ? 'WALL'
@@ -87,7 +92,7 @@ export default function GridWorldCanvas({ env, step }) {
                   {wall ? '▪' : agent ? 'A' : gCell ? '★' : hCell ? '×' : ARROWS[pIdx]}
                 </div>
 
-                <div className="text-[9px] opacity-80">
+                <div className="text-[9px] opacity-85">
                   {wall ? '—' : `Q=${qv.toFixed(2)}`}
                 </div>
               </div>
@@ -97,9 +102,9 @@ export default function GridWorldCanvas({ env, step }) {
       </div>
 
       <div className="flex flex-wrap items-center justify-center gap-5 mt-4 text-[10px] font-mono text-neutral-500 uppercase">
-        <span>[A] Agent</span>
-        <span>[★] Goal +10</span>
-        <span>[×] Hazard -10</span>
+        <span className="text-blue-500">[A] Agent</span>
+        <span className="text-emerald-500">[★] Goal +10</span>
+        <span className="text-red-500">[×] Hazard -10</span>
         <span>[▪] Wall</span>
         <span>[↑↓←→] Greedy Policy</span>
       </div>

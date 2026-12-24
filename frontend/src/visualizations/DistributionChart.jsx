@@ -1,7 +1,11 @@
 import React from 'react'
 import PlotlyChart from './PlotlyChart.jsx'
+import { useTheme } from '../context/ThemeContext.jsx'
 
 export default function DistributionChart({ distribution, height = 280 }) {
+  const { theme } = useTheme()
+  const isLight = theme === 'light'
+
   if (!distribution) {
     return (
       <div className="border border-neutral-800 h-[280px] flex items-center justify-center text-xs font-mono text-neutral-500">
@@ -18,9 +22,9 @@ export default function DistributionChart({ distribution, height = 280 }) {
     y: distribution.counts,
     customdata: distribution.ranges,
     marker: {
-      color: '#ffffff',
+      color: '#3b82f6',
       line: {
-        color: '#000000',
+        color: isLight ? '#ffffff' : '#000000',
         width: 1,
       },
     },

@@ -1,62 +1,79 @@
 import React, { useEffect, useRef } from 'react'
 import Plotly from 'plotly.js-dist-min'
+import { useTheme } from '../context/ThemeContext.jsx'
 
+// Refined scientific palette (colorblind-aware, crisp on both #000 and #fff)
 export const MONO_PALETTE = [
-  '#ffffff',
-  '#a3a3a3',
-  '#737373',
-  '#e5e5e5',
-  '#525252',
-  '#d4d4d4',
+  '#3b82f6', // Cobalt Blue
+  '#f59e0b', // Amber
+  '#10b981', // Emerald
+  '#ef4444', // Coral Red
+  '#8b5cf6', // Violet
+  '#06b6d4', // Cyan
+  '#f97316', // Orange
+  '#ec4899', // Rose
+  '#84cc16', // Lime
+  '#14b8a6', // Teal
 ]
+
+export const DATA_PALETTE = MONO_PALETTE
 
 export const MONO_SYMBOLS = [
   'circle',
-  'square-open',
+  'square',
   'triangle-up',
-  'cross-thin',
-  'diamond-open',
-  'x-thin',
+  'diamond',
+  'cross',
+  'x',
 ]
 
 export const MONO_DASHES = ['solid', 'dash', 'dot', 'dashdot', 'longdash']
 
-const BASE_LAYOUT = {
-  paper_bgcolor: '#000000',
-  plot_bgcolor: '#000000',
-  font: {
-    family: 'JetBrains Mono, ui-monospace, monospace',
-    size: 11,
-    color: '#a3a3a3',
-  },
-  margin: { l: 52, r: 20, t: 32, b: 44 },
-  xaxis: {
-    gridcolor: '#262626',
-    zerolinecolor: '#404040',
-    linecolor: '#262626',
-    tickcolor: '#262626',
-    tickfont: { color: '#a3a3a3', size: 10 },
-    titlefont: { color: '#ffffff', size: 11 },
-  },
-  yaxis: {
-    gridcolor: '#262626',
-    zerolinecolor: '#404040',
-    linecolor: '#262626',
-    tickcolor: '#262626',
-    tickfont: { color: '#a3a3a3', size: 10 },
-    titlefont: { color: '#ffffff', size: 11 },
-  },
-  legend: {
-    bgcolor: '#000000',
-    bordercolor: '#262626',
-    borderwidth: 1,
-    font: { color: '#d4d4d4', size: 10 },
-  },
-  hoverlabel: {
-    bgcolor: '#000000',
-    bordercolor: '#ffffff',
-    font: { color: '#ffffff', family: 'JetBrains Mono, monospace', size: 11 },
-  },
+function buildBaseLayout(isLight) {
+  const bg = isLight ? '#ffffff' : '#000000'
+  const plotBg = isLight ? '#fafafa' : '#000000'
+  const grid = isLight ? '#e5e5e5' : '#262626'
+  const zero = isLight ? '#d4d4d4' : '#404040'
+  const text = isLight ? '#525252' : '#a3a3a3'
+  const title = isLight ? '#0a0a0a' : '#ffffff'
+
+  return {
+    paper_bgcolor: bg,
+    plot_bgcolor: plotBg,
+    font: {
+      family: 'JetBrains Mono, ui-monospace, monospace',
+      size: 11,
+      color: text,
+    },
+    margin: { l: 52, r: 20, t: 32, b: 44 },
+    xaxis: {
+      gridcolor: grid,
+      zerolinecolor: zero,
+      linecolor: grid,
+      tickcolor: grid,
+      tickfont: { color: text, size: 10 },
+      titlefont: { color: title, size: 11 },
+    },
+    yaxis: {
+      gridcolor: grid,
+      zerolinecolor: zero,
+      linecolor: grid,
+      tickcolor: grid,
+      tickfont: { color: text, size: 10 },
+      titlefont: { color: title, size: 11 },
+    },
+    legend: {
+      bgcolor: bg,
+      bordercolor: grid,
+      borderwidth: 1,
+      font: { color: isLight ? '#262626' : '#d4d4d4', size: 10 },
+    },
+    hoverlabel: {
+      bgcolor: bg,
+      bordercolor: isLight ? '#0a0a0a' : '#ffffff',
+      font: { color: title, family: 'JetBrains Mono, monospace', size: 11 },
+    },
+  }
 }
 
 const DEFAULT_CONFIG = {
@@ -68,19 +85,51 @@ const DEFAULT_CONFIG = {
 
 export default function PlotlyChart({ data, layout = {}, height = 300, config = {} }) {
   const containerRef = useRef(null)
+  const { theme } = useTheme()
+  const isLight = theme === 'light'
 
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
 
+    const base = buildBaseLayout(isLight)
+    const normalizedTitle = layout.title
+      ? {
+          ...layout.title,
+          font: {
+            ...(layout.title.font || {}),
+            color: isLight ? '#0a0a0a' : '#ffffff',
+          },
+        }
+      : undefined
+
     const mergedLayout = {
-      ...BASE_LAYOUT,
+      ...base,
       ...layout,
+      ...(normalizedTitle ? { title: normalizedTitle } : {}),
       height,
-      margin: { ...BASE_LAYOUT.margin, ...(layout.margin || {}) },
-      xaxis: { ...BASE_LAYOUT.xaxis, ...(layout.xaxis || {}) },
-      yaxis: { ...BASE_LAYOUT.yaxis, ...(layout.yaxis || {}) },
-      legend: { ...BASE_LAYOUT.legend, ...(layout.legend || {}) },
+      margin: { ...base.margin, ...(layout.margin || {}) },
+      xaxis: { ...base.xaxis, ...(layout.xaxis || {}) },
+      yaxis: {
+        ...base.yaxis,
+        ...(layout.yaxis || {}),
+        ...(layout.yaxis?.title
+          ? {
+              title:
+                typeof layout.yaxis.title === 'string'
+                  ? { text: layout.yaxis.title, font: { color: isLight ? '#0a0a0a' : '#ffffff' } }
+                  : layout.yaxis.title,
+            }
+          : {}),
+      },
+      legend: { ...base.legend, ...(layout.legend || {}) },
+    }
+
+    if (mergedLayout.yaxis2) {
+      mergedLayout.yaxis2 = {
+        ...mergedLayout.yaxis2,
+        tickfont: { color: isLight ? '#525252' : '#a3a3a3', size: 10 },
+      }
     }
 
     Plotly.react(el, data, mergedLayout, { ...DEFAULT_CONFIG, ...config })
@@ -94,7 +143,7 @@ export default function PlotlyChart({ data, layout = {}, height = 300, config = 
     return () => {
       ro.disconnect()
     }
-  }, [data, layout, height, config])
+  }, [data, layout, height, config, isLight])
 
   useEffect(() => {
     const el = containerRef.current

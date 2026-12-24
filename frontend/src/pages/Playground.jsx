@@ -13,6 +13,7 @@ import PlotlyChart, {
   MONO_PALETTE,
   MONO_SYMBOLS,
 } from '../visualizations/PlotlyChart.jsx'
+import { useTheme } from '../context/ThemeContext.jsx'
 import NetworkGraph from '../visualizations/NetworkGraph.jsx'
 import GridWorldCanvas from '../visualizations/GridWorldCanvas.jsx'
 import { api } from '../services/api.js'
@@ -70,6 +71,8 @@ function TreeNodeView({ node, activeId }) {
 }
 
 export default function Playground({ initialAlgo = 'linear_regression' }) {
+  const { theme } = useTheme()
+  const isLight = theme === 'light'
   const [algoId, setAlgoId] = useState(
     PLAYGROUND_ALGOS.some((a) => a.id === initialAlgo) ? initialAlgo : 'linear_regression'
   )
@@ -409,7 +412,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               name: 'Residuals',
               x: resX,
               y: resY,
-              line: { color: '#525252', width: 1, dash: 'dot' },
+              line: { color: isLight ? '#94a3b8' : '#525252', width: 1, dash: 'dot' },
               hoverinfo: 'skip',
             },
             {
@@ -418,7 +421,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               name: 'Samples',
               x: trace.data.x,
               y: trace.data.y,
-              marker: { color: '#a3a3a3', size: 6, symbol: 'circle-open' },
+              marker: { color: '#3b82f6', size: 7, opacity: 0.85 },
             },
             {
               type: 'scatter',
@@ -426,7 +429,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               name: 'Hypothesis ŷ',
               x: [lx0, lx1],
               y: [ly0, ly1],
-              line: { color: '#ffffff', width: 2.5 },
+              line: { color: '#f59e0b', width: 2.5 },
             },
           ]}
           layout={{
@@ -463,12 +466,12 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
         y: step.centroids.map((c) => c[1]),
         text: step.centroids.map((_, i) => `μ${i + 1}`),
         textposition: 'top center',
-        textfont: { color: '#ffffff', size: 11, family: 'JetBrains Mono, monospace' },
+        textfont: { color: isLight ? '#0a0a0a' : '#ffffff', size: 11, family: 'JetBrains Mono, monospace' },
         marker: {
-          color: '#000000',
+          color: '#ef4444',
           size: 14,
           symbol: 'x',
-          line: { color: '#ffffff', width: 2.5 },
+          line: { color: isLight ? '#ffffff' : '#000000', width: 1.5 },
         },
       })
       return (
@@ -497,7 +500,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               name: 'Class 0',
               x: c0.map((i) => trace.data.x1[i]),
               y: c0.map((i) => trace.data.x2[i]),
-              marker: { color: '#a3a3a3', symbol: 'square-open', size: 7 },
+              marker: { color: '#3b82f6', symbol: 'square', size: 7 },
             },
             {
               type: 'scatter',
@@ -505,7 +508,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               name: 'Class 1',
               x: c1.map((i) => trace.data.x1[i]),
               y: c1.map((i) => trace.data.x2[i]),
-              marker: { color: '#ffffff', symbol: 'circle', size: 7 },
+              marker: { color: '#f59e0b', symbol: 'circle', size: 7 },
             },
             {
               type: 'scatter',
@@ -513,7 +516,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               name: 'Decision Boundary',
               x: step.boundary.x,
               y: step.boundary.y,
-              line: { color: '#ffffff', width: 2, dash: 'dash' },
+              line: { color: '#10b981', width: 2, dash: 'dash' },
             },
           ]}
           layout={{
@@ -533,7 +536,11 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
         name: 'Split Planes',
         x: ln.x,
         y: ln.y,
-        line: { color: '#ffffff', width: 1.5, dash: idx === step.splits.length - 1 ? 'solid' : 'dash' },
+        line: {
+          color: idx === step.splits.length - 1 ? '#ef4444' : isLight ? '#525252' : '#d4d4d4',
+          width: 1.5,
+          dash: idx === step.splits.length - 1 ? 'solid' : 'dash',
+        },
       }))
       const classTraces = [0, 1, 2].map((k) => {
         const idxs = trace.data.y.reduce((a, v, i) => (v === k ? [...a, i] : a), [])
@@ -598,7 +605,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               name: 'MSE Trajectory',
               x: xs,
               y: ys,
-              line: { color: '#525252', width: 1.5 },
+              line: { color: isLight ? '#cbd5e1' : '#334155', width: 1.5 },
             },
             {
               type: 'scatter',
@@ -606,8 +613,8 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               name: 'Progress',
               x: xs.slice(0, stepIdx + 1),
               y: ys.slice(0, stepIdx + 1),
-              line: { color: '#ffffff', width: 2 },
-              marker: { color: '#ffffff', size: 4 },
+              line: { color: '#3b82f6', width: 2 },
+              marker: { color: '#f59e0b', size: 5 },
             },
           ]}
           layout={{
@@ -631,8 +638,8 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
                 name: 'WCSS',
                 x: trace.steps.slice(0, stepIdx + 1).map((s) => s.step),
                 y: trace.steps.slice(0, stepIdx + 1).map((s) => s.wcss),
-                line: { color: '#ffffff', width: 2 },
-                marker: { color: '#ffffff', size: 5 },
+                line: { color: '#3b82f6', width: 2 },
+                marker: { color: '#3b82f6', size: 5 },
               },
             ]}
             layout={{
@@ -650,10 +657,10 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
                 name: 'Elbow Curve',
                 x: trace.elbow.map((p) => p.k),
                 y: trace.elbow.map((p) => p.wcss),
-                line: { color: '#a3a3a3', width: 1.5, dash: 'dash' },
+                line: { color: isLight ? '#737373' : '#a3a3a3', width: 1.5, dash: 'dash' },
                 marker: {
-                  color: trace.elbow.map((p) => (p.k === trace.params.k ? '#ffffff' : '#525252')),
-                  size: trace.elbow.map((p) => (p.k === trace.params.k ? 10 : 5)),
+                  color: trace.elbow.map((p) => (p.k === trace.params.k ? '#f59e0b' : '#3b82f6')),
+                  size: trace.elbow.map((p) => (p.k === trace.params.k ? 11 : 6)),
                 },
               },
             ]}
@@ -679,7 +686,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               name: trace.algorithm === 'perceptron' ? 'Errors' : 'Log-Loss',
               x: xs.slice(0, stepIdx + 1),
               y: trace.steps.slice(0, stepIdx + 1).map((s) => s.loss),
-              line: { color: '#ffffff', width: 2 },
+              line: { color: '#ef4444', width: 2 },
             },
             {
               type: 'scatter',
@@ -688,7 +695,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               x: xs.slice(0, stepIdx + 1),
               y: trace.steps.slice(0, stepIdx + 1).map((s) => s.accuracy),
               yaxis: 'y2',
-              line: { color: '#a3a3a3', width: 1.5, dash: 'dash' },
+              line: { color: '#10b981', width: 1.8, dash: 'dash' },
             },
           ]}
           layout={{
@@ -734,14 +741,20 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
                 x: trace.data.grid_x,
                 y: trace.data.grid_y,
                 z: step.boundary_z,
-                colorscale: [
-                  [0, '#000000'],
-                  [0.5, '#262626'],
-                  [1, '#525252'],
-                ],
+                colorscale: isLight
+                  ? [
+                      [0, '#dbeafe'],
+                      [0.5, '#f5f5f5'],
+                      [1, '#fef3c7'],
+                    ]
+                  : [
+                      [0, '#1e3a8a'],
+                      [0.5, '#171717'],
+                      [1, '#78350f'],
+                    ],
                 showscale: false,
                 contours: { start: 0, end: 1, size: 0.25 },
-                line: { width: 0.5, color: '#737373' },
+                line: { width: 0.6, color: isLight ? '#94a3b8' : '#737373' },
               },
               {
                 type: 'scatter',
@@ -749,7 +762,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
                 name: 'Class 0',
                 x: c0.map((i) => trace.data.x1[i]),
                 y: c0.map((i) => trace.data.x2[i]),
-                marker: { color: '#a3a3a3', symbol: 'square-open', size: 6 },
+                marker: { color: '#3b82f6', symbol: 'square', size: 6.5 },
               },
               {
                 type: 'scatter',
@@ -757,7 +770,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
                 name: 'Class 1',
                 x: c1.map((i) => trace.data.x1[i]),
                 y: c1.map((i) => trace.data.x2[i]),
-                marker: { color: '#ffffff', symbol: 'circle', size: 6 },
+                marker: { color: '#f59e0b', symbol: 'circle', size: 6.5 },
               },
             ]}
             layout={{
@@ -775,7 +788,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
                 name: 'BCE Loss',
                 x: trace.steps.slice(0, stepIdx + 1).map((s) => s.step),
                 y: trace.steps.slice(0, stepIdx + 1).map((s) => s.loss),
-                line: { color: '#ffffff', width: 2 },
+                line: { color: '#ef4444', width: 2 },
               },
               {
                 type: 'scatter',
@@ -784,7 +797,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
                 x: trace.steps.slice(0, stepIdx + 1).map((s) => s.step),
                 y: trace.steps.slice(0, stepIdx + 1).map((s) => s.accuracy),
                 yaxis: 'y2',
-                line: { color: '#a3a3a3', width: 1.5, dash: 'dash' },
+                line: { color: '#10b981', width: 1.8, dash: 'dash' },
               },
             ]}
             layout={{
@@ -817,10 +830,10 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               name: 'Episode Return',
               x: eps,
               y: trace.episode_rewards,
-              line: { color: '#ffffff', width: 1.5 },
+              line: { color: '#10b981', width: 1.8 },
               marker: {
-                color: eps.map((ep) => (ep === step.episode ? '#ffffff' : '#737373')),
-                size: eps.map((ep) => (ep === step.episode ? 9 : 4)),
+                color: eps.map((ep) => (ep === step.episode ? '#f59e0b' : '#10b981')),
+                size: eps.map((ep) => (ep === step.episode ? 10 : 5)),
               },
             },
           ]}

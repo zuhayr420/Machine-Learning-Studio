@@ -1,6 +1,9 @@
 import React from 'react'
+import { useTheme } from '../context/ThemeContext.jsx'
 
 export default function NetworkGraph({ architecture = [2, 6, 4, 1], weights = [], activations = [], height = 310 }) {
+  const { theme } = useTheme()
+  const isLight = theme === 'light'
   const width = 640
   const padX = 76
   const padY = 44
@@ -40,7 +43,7 @@ export default function NetworkGraph({ architecture = [2, 6, 4, 1], weights = []
               const b = toNodes[toIdx]
               if (!a || !b) return null
               const mag = Math.min(1, Math.abs(w) / 2.2)
-              const strokeWidth = 0.5 + mag * 2.4
+              const strokeWidth = 0.6 + mag * 2.4
               const isPos = w >= 0
               return (
                 <line
@@ -49,8 +52,8 @@ export default function NetworkGraph({ architecture = [2, 6, 4, 1], weights = []
                   y1={a.y}
                   x2={b.x}
                   y2={b.y}
-                  stroke={isPos ? '#ffffff' : '#737373'}
-                  strokeOpacity={0.18 + mag * 0.72}
+                  stroke={isPos ? '#10b981' : '#ef4444'}
+                  strokeOpacity={0.22 + mag * 0.72}
                   strokeWidth={strokeWidth}
                   strokeDasharray={isPos ? undefined : '4 3'}
                 />
@@ -64,11 +67,18 @@ export default function NetworkGraph({ architecture = [2, 6, 4, 1], weights = []
           layerNodes.map((pos, nIdx) => {
             const act = activations?.[lIdx]?.[nIdx] ?? 0
             const norm = Math.max(0, Math.min(1, (act + 1) / 2))
-            const fillHex = (() => {
-              const c = Math.round(norm * 255)
-              return `rgb(${c},${c},${c})`
-            })()
-            const textColor = norm > 0.55 ? '#000000' : '#ffffff'
+            // Soft cobalt-blue fill scaling by activation
+            const r = Math.round(isLight ? 245 - norm * 186 : 15 + norm * 44)
+            const g = Math.round(isLight ? 247 - norm * 117 : 23 + norm * 107)
+            const b = Math.round(isLight ? 255 - norm * 9 : 42 + norm * 204)
+            const fillHex = `rgb(${r},${g},${b})`
+            const textColor = isLight
+              ? norm > 0.55
+                ? '#ffffff'
+                : '#0a0a0a'
+              : norm > 0.65
+              ? '#000000'
+              : '#ffffff'
             return (
               <g key={`n-${lIdx}-${nIdx}`}>
                 <circle
@@ -76,7 +86,7 @@ export default function NetworkGraph({ architecture = [2, 6, 4, 1], weights = []
                   cy={pos.y}
                   r={14}
                   fill={fillHex}
-                  stroke="#ffffff"
+                  stroke={isLight ? '#1e3a8a' : '#93c5fd'}
                   strokeWidth={1.25}
                 />
                 <text
@@ -101,7 +111,7 @@ export default function NetworkGraph({ architecture = [2, 6, 4, 1], weights = []
             x={layerNodes[0]?.x || 0}
             y={height - 12}
             textAnchor="middle"
-            fill="#737373"
+            fill={isLight ? '#525252' : '#737373'}
             fontSize="9"
             fontFamily="JetBrains Mono, monospace"
             letterSpacing="1.5"

@@ -269,7 +269,7 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
                                 color: MONO_PALETTE[idx % MONO_PALETTE.length],
                                 symbol: MONO_SYMBOLS[idx % MONO_SYMBOLS.length],
                                 size: 7,
-                                line: { color: '#000000', width: 0.5 },
+                                line: { color: 'rgba(0,0,0,0.35)', width: 0.6 },
                               },
                             }
                           })
@@ -296,7 +296,7 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
                             x: idxs.map((i) => runResult.points_2d.x[i]),
                             y: idxs.map((i) => runResult.points_2d.y[i]),
                             marker: {
-                              color: cl === -1 ? '#525252' : MONO_PALETTE[idx % MONO_PALETTE.length],
+                              color: cl === -1 ? '#737373' : MONO_PALETTE[idx % MONO_PALETTE.length],
                               symbol: cl === -1 ? 'x-thin' : MONO_SYMBOLS[idx % MONO_SYMBOLS.length],
                               size: 7,
                             },
@@ -322,7 +322,7 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
                             name: 'Predicted vs True',
                             x: runResult.predictions.y_true,
                             y: runResult.predictions.y_pred,
-                            marker: { color: '#ffffff', size: 6, symbol: 'circle-open' },
+                            marker: { color: '#3b82f6', size: 7, opacity: 0.85 },
                           },
                           {
                             type: 'scatter',
@@ -336,7 +336,7 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
                               Math.min(...runResult.predictions.y_true),
                               Math.max(...runResult.predictions.y_true),
                             ],
-                            line: { color: '#737373', dash: 'dash', width: 1 },
+                            line: { color: '#f59e0b', dash: 'dash', width: 1.5 },
                           },
                         ]}
                         layout={{

@@ -5,6 +5,7 @@ import PlotlyChart, {
   MONO_PALETTE,
   MONO_SYMBOLS,
 } from '../visualizations/PlotlyChart.jsx'
+import { useTheme } from '../context/ThemeContext.jsx'
 import { api } from '../services/api.js'
 
 const TASK_DEFAULTS = {
@@ -14,6 +15,8 @@ const TASK_DEFAULTS = {
 }
 
 export default function AlgorithmRace({ activeDataset }) {
+  const { theme } = useTheme()
+  const isLight = theme === 'light'
   const [task, setTask] = useState('classification')
   const [allAlgos, setAllAlgos] = useState([])
   const [selectedIds, setSelectedIds] = useState(TASK_DEFAULTS.classification)
@@ -262,7 +265,7 @@ export default function AlgorithmRace({ activeDataset }) {
                         y: raceResult.results.map((r) => r.metrics?.[primaryMetricKey] ?? 0),
                         marker: {
                           color: raceResult.results.map((r) =>
-                            r.algorithm_id === raceResult.winner_id ? '#ffffff' : '#525252'
+                            r.algorithm_id === raceResult.winner_id ? '#3b82f6' : isLight ? '#cbd5e1' : '#3f3f46'
                           ),
                         },
                       },
@@ -286,7 +289,7 @@ export default function AlgorithmRace({ activeDataset }) {
                         type: 'bar',
                         x: raceResult.results.map((r) => r.name.replace(/ Classifier| Regressor/g, '')),
                         y: raceResult.results.map((r) => r.execution_time_ms),
-                        marker: { color: '#a3a3a3' },
+                        marker: { color: '#f59e0b' },
                       },
                     ]}
                     layout={{
@@ -317,10 +320,15 @@ export default function AlgorithmRace({ activeDataset }) {
                               z: focusedResult.confusion_matrix.matrix,
                               x: focusedResult.confusion_matrix.labels.map((l) => `Pred ${l}`),
                               y: focusedResult.confusion_matrix.labels.map((l) => `True ${l}`),
-                              colorscale: [
-                                [0, '#000000'],
-                                [1, '#ffffff'],
-                              ],
+                              colorscale: isLight
+                                ? [
+                                    [0, '#f8fafc'],
+                                    [1, '#2563eb'],
+                                  ]
+                                : [
+                                    [0, '#0a0a0a'],
+                                    [1, '#3b82f6'],
+                                  ],
                               showscale: false,
                               text: focusedResult.confusion_matrix.matrix.map((row) =>
                                 row.map((v) => String(v))
@@ -346,7 +354,7 @@ export default function AlgorithmRace({ activeDataset }) {
                               name: `ROC (AUC=${focusedResult.roc_curve.auc})`,
                               x: focusedResult.roc_curve.fpr,
                               y: focusedResult.roc_curve.tpr,
-                              line: { color: '#ffffff', width: 2 },
+                              line: { color: '#3b82f6', width: 2.2 },
                             },
                             {
                               type: 'scatter',
@@ -354,7 +362,7 @@ export default function AlgorithmRace({ activeDataset }) {
                               name: 'Random',
                               x: [0, 1],
                               y: [0, 1],
-                              line: { color: '#525252', dash: 'dash', width: 1 },
+                              line: { color: isLight ? '#94a3b8' : '#525252', dash: 'dash', width: 1.2 },
                             },
                           ]}
                           layout={{
@@ -381,13 +389,19 @@ export default function AlgorithmRace({ activeDataset }) {
                             x: focusedResult.decision_boundary.grid_x,
                             y: focusedResult.decision_boundary.grid_y,
                             z: focusedResult.decision_boundary.z,
-                            colorscale: [
-                              [0, '#0a0a0a'],
-                              [0.5, '#262626'],
-                              [1, '#404040'],
-                            ],
+                            colorscale: isLight
+                              ? [
+                                  [0, '#dbeafe'],
+                                  [0.5, '#fef3c7'],
+                                  [1, '#d1fae5'],
+                                ]
+                              : [
+                                  [0, '#1e3a8a'],
+                                  [0.5, '#78350f'],
+                                  [1, '#064e3b'],
+                                ],
                             showscale: false,
-                            opacity: 0.75,
+                            opacity: 0.45,
                           },
                           ...[...new Set(focusedResult.decision_boundary.labels)].map((cl, idx) => {
                             const idxs = focusedResult.decision_boundary.labels.reduce(
@@ -403,8 +417,8 @@ export default function AlgorithmRace({ activeDataset }) {
                               marker: {
                                 color: MONO_PALETTE[idx % MONO_PALETTE.length],
                                 symbol: MONO_SYMBOLS[idx % MONO_SYMBOLS.length],
-                                size: 6,
-                                line: { color: '#000000', width: 0.5 },
+                                size: 6.5,
+                                line: { color: isLight ? '#ffffff' : '#000000', width: 0.6 },
                               },
                             }
                           }),
@@ -432,7 +446,7 @@ export default function AlgorithmRace({ activeDataset }) {
                             name: 'Residuals',
                             x: focusedResult.residuals.y_pred,
                             y: focusedResult.residuals.residual,
-                            marker: { color: '#ffffff', size: 6, symbol: 'circle-open' },
+                            marker: { color: '#3b82f6', size: 6.5, opacity: 0.85 },
                           },
                           {
                             type: 'scatter',
@@ -443,7 +457,7 @@ export default function AlgorithmRace({ activeDataset }) {
                               Math.max(...focusedResult.residuals.y_pred),
                             ],
                             y: [0, 0],
-                            line: { color: '#525252', dash: 'dash', width: 1 },
+                            line: { color: '#ef4444', dash: 'dash', width: 1.5 },
                           },
                         ]}
                         layout={{
@@ -461,7 +475,7 @@ export default function AlgorithmRace({ activeDataset }) {
                             name: 'Samples',
                             x: focusedResult.residuals.y_true,
                             y: focusedResult.residuals.y_pred,
-                            marker: { color: '#ffffff', size: 6 },
+                            marker: { color: '#f59e0b', size: 6.5, opacity: 0.85 },
                           },
                         ]}
                         layout={{
@@ -489,7 +503,7 @@ export default function AlgorithmRace({ activeDataset }) {
                             x: idxs.map((i) => focusedResult.cluster_scatter.x[i]),
                             y: idxs.map((i) => focusedResult.cluster_scatter.y[i]),
                             marker: {
-                              color: cl === -1 ? '#525252' : MONO_PALETTE[idx % MONO_PALETTE.length],
+                              color: cl === -1 ? '#737373' : MONO_PALETTE[idx % MONO_PALETTE.length],
                               symbol: cl === -1 ? 'x-thin' : MONO_SYMBOLS[idx % MONO_SYMBOLS.length],
                               size: 7,
                             },
