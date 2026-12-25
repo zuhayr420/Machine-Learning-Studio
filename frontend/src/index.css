@@ -37,8 +37,90 @@ body,
 #root {
   background-color: var(--bg);
   color: var(--fg);
-  font-family: "Inter", system-ui, -apple-system, sans-serif;
+  font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   min-height: 100vh;
+  min-height: 100svh;
+  min-height: 100dvh;
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+a,
+input,
+select,
+label {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+a,
+input[type="range"],
+input[type="checkbox"] {
+  touch-action: manipulation;
+}
+
+/* Smooth momentum scrolling for scrollable containers on iOS Safari */
+.overflow-auto,
+.overflow-x-auto,
+.overflow-y-auto,
+.katex-display {
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Hide scrollbars cleanly on horizontal mobile tab strips */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Safe-area utilities for notched iOS Safari devices */
+@layer utilities {
+  .safe-pt {
+    padding-top: env(safe-area-inset-top, 0px);
+  }
+  .safe-pb {
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  .safe-pb-4 {
+    padding-bottom: max(1rem, env(safe-area-inset-bottom, 0px));
+  }
+  .safe-px-4 {
+    padding-left: max(1rem, env(safe-area-inset-left, 0px));
+    padding-right: max(1rem, env(safe-area-inset-right, 0px));
+  }
+}
+
+/* Consistent custom select across Safari & mobile browsers */
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
+  padding-right: 2rem !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23a3a3a3' stroke-width='2' stroke-linecap='square'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.65rem center;
+  background-size: 12px;
+}
+
+html[data-theme="light"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23525252' stroke-width='2' stroke-linecap='square'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+}
+
+/* Prevent iOS Safari auto-zoom when focusing form controls */
+@media (max-width: 767px) {
+  select,
+  input[type="text"],
+  input[type="number"],
+  textarea {
+    font-size: 16px !important;
+  }
 }
 
 /* ── Light theme overrides for existing monochrome scientific classes ── */
@@ -115,6 +197,10 @@ html[data-theme="light"] .accent-white {
 }
 
 /* Scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) var(--bg);
+}
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -129,32 +215,73 @@ html[data-theme="light"] .accent-white {
   background: #737373;
 }
 
-/* Range input */
+/* Range input — accessible hit area & proper thumb centering in Safari */
 input[type="range"] {
   -webkit-appearance: none;
   appearance: none;
+  height: 22px;
+  background: transparent;
+  outline: none;
+  cursor: pointer;
+}
+
+input[type="range"]::-webkit-slider-runnable-track {
+  width: 100%;
   height: 1px;
   background: #525252;
-  outline: none;
+}
+
+input[type="range"]::-moz-range-track {
+  width: 100%;
+  height: 1px;
+  background: #525252;
 }
 
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
-  width: 10px;
-  height: 14px;
-  background: var(--fg);
-  border: 1px solid var(--bg);
-  cursor: pointer;
-}
-
-input[type="range"]::-moz-range-thumb {
-  width: 10px;
-  height: 14px;
+  width: 12px;
+  height: 16px;
+  margin-top: -7.5px;
   background: var(--fg);
   border: 1px solid var(--bg);
   border-radius: 0;
   cursor: pointer;
+}
+
+input[type="range"]::-moz-range-thumb {
+  width: 12px;
+  height: 16px;
+  background: var(--fg);
+  border: 1px solid var(--bg);
+  border-radius: 0;
+  cursor: pointer;
+}
+
+@media (pointer: coarse) {
+  input[type="range"] {
+    height: 30px;
+  }
+  input[type="range"]::-webkit-slider-runnable-track,
+  input[type="range"]::-moz-range-track {
+    height: 2px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    width: 18px;
+    height: 22px;
+    margin-top: -10px;
+  }
+  input[type="range"]::-moz-range-thumb {
+    width: 18px;
+    height: 22px;
+  }
+}
+
+/* Normalize button border-radius on iOS Safari */
+button {
+  -webkit-appearance: none;
+  appearance: none;
+  border-radius: 0;
 }
 
 /* KaTeX high-contrast styling */
@@ -163,7 +290,9 @@ input[type="range"]::-moz-range-thumb {
   font-size: 1.02em;
 }
 .katex-display {
+  max-width: 100%;
   margin: 0.4rem 0;
+  padding-bottom: 0.2rem;
   overflow-x: auto;
   overflow-y: hidden;
 }

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import Plotly from 'plotly.js-dist-min'
 import { useTheme } from '../context/ThemeContext.jsx'
 
@@ -29,7 +29,7 @@ export const MONO_SYMBOLS = [
 
 export const MONO_DASHES = ['solid', 'dash', 'dot', 'dashdot', 'longdash']
 
-function buildBaseLayout(isLight) {
+function buildBaseLayout(isLight, isCompact) {
   const bg = isLight ? '#ffffff' : '#000000'
   const plotBg = isLight ? '#fafafa' : '#000000'
   const grid = isLight ? '#e5e5e5' : '#262626'
@@ -40,33 +40,39 @@ function buildBaseLayout(isLight) {
   return {
     paper_bgcolor: bg,
     plot_bgcolor: plotBg,
+    hovermode: 'closest',
     font: {
       family: 'JetBrains Mono, ui-monospace, monospace',
-      size: 11,
+      size: isCompact ? 10 : 11,
       color: text,
     },
-    margin: { l: 52, r: 20, t: 32, b: 44 },
+    margin: isCompact
+      ? { l: 42, r: 12, t: 32, b: 44 }
+      : { l: 52, r: 20, t: 32, b: 44 },
     xaxis: {
       gridcolor: grid,
       zerolinecolor: zero,
       linecolor: grid,
       tickcolor: grid,
-      tickfont: { color: text, size: 10 },
-      titlefont: { color: title, size: 11 },
+      automargin: true,
+      tickfont: { color: text, size: isCompact ? 9 : 10 },
+      titlefont: { color: title, size: isCompact ? 10 : 11 },
     },
     yaxis: {
       gridcolor: grid,
       zerolinecolor: zero,
       linecolor: grid,
       tickcolor: grid,
-      tickfont: { color: text, size: 10 },
-      titlefont: { color: title, size: 11 },
+      automargin: true,
+      tickfont: { color: text, size: isCompact ? 9 : 10 },
+      titlefont: { color: title, size: isCompact ? 10 : 11 },
     },
     legend: {
       bgcolor: bg,
       bordercolor: grid,
       borderwidth: 1,
-      font: { color: isLight ? '#262626' : '#d4d4d4', size: 10 },
+      font: { color: isLight ? '#262626' : '#d4d4d4', size: isCompact ? 9 : 10 },
+      ...(isCompact ? { orientation: 'h', x: 0, y: -0.28, xanchor: 'left' } : {}),
     },
     hoverlabel: {
       bgcolor: bg,
@@ -76,39 +82,67 @@ function buildBaseLayout(isLight) {
   }
 }
 
-const DEFAULT_CONFIG = {
-  displayModeBar: true,
-  displaylogo: false,
-  responsive: true,
-  modeBarButtonsToRemove: ['lasso2d', 'select2d', 'sendDataToCloud'],
+function getIsCompact() {
+  if (typeof window === 'undefined') return false
+  return window.innerWidth < 640
+}
+
+function getIsTouch() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false
+  return window.matchMedia('(pointer: coarse)').matches
 }
 
 export default function PlotlyChart({ data, layout = {}, height = 300, config = {} }) {
   const containerRef = useRef(null)
   const { theme } = useTheme()
   const isLight = theme === 'light'
+  const [isCompact, setIsCompact] = useState(getIsCompact)
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 639px)')
+    const onChange = (e) => setIsCompact(e.matches)
+    setIsCompact(mq.matches)
+    if (mq.addEventListener) {
+      mq.addEventListener('change', onChange)
+      return () => mq.removeEventListener('change', onChange)
+    }
+    mq.addListener(onChange)
+    return () => mq.removeListener(onChange)
+  }, [])
 
   useEffect(() => {
     const el = containerRef.current
     if (!el) return
 
-    const base = buildBaseLayout(isLight)
+    const isTouch = getIsTouch()
+    const base = buildBaseLayout(isLight, isCompact)
     const normalizedTitle = layout.title
       ? {
           ...layout.title,
           font: {
             ...(layout.title.font || {}),
             color: isLight ? '#0a0a0a' : '#ffffff',
+            size: isCompact ? 10 : layout.title.font?.size ?? 11,
           },
         }
       : undefined
 
+    const baseMargin = { ...base.margin, ...(layout.margin || {}) }
+    if (isCompact) {
+      baseMargin.l = Math.min(baseMargin.l, 44)
+      baseMargin.r = Math.min(baseMargin.r, 14)
+      if (!layout.legend) {
+        baseMargin.b = Math.max(baseMargin.b, 56)
+      }
+    }
+
     const mergedLayout = {
       ...base,
       ...layout,
+      ...(isTouch && layout.dragmode === undefined ? { dragmode: false } : {}),
       ...(normalizedTitle ? { title: normalizedTitle } : {}),
       height,
-      margin: { ...base.margin, ...(layout.margin || {}) },
+      margin: baseMargin,
       xaxis: { ...base.xaxis, ...(layout.xaxis || {}) },
       yaxis: {
         ...base.yaxis,
@@ -128,29 +162,61 @@ export default function PlotlyChart({ data, layout = {}, height = 300, config = 
     if (mergedLayout.yaxis2) {
       mergedLayout.yaxis2 = {
         ...mergedLayout.yaxis2,
-        tickfont: { color: isLight ? '#525252' : '#a3a3a3', size: 10 },
+        automargin: true,
+        tickfont: { color: isLight ? '#525252' : '#a3a3a3', size: isCompact ? 9 : 10 },
       }
     }
 
-    Plotly.react(el, data, mergedLayout, { ...DEFAULT_CONFIG, ...config })
-
-    const handleResize = () => {
-      if (el) Plotly.Plots.resize(el)
+    const defaultConfig = {
+      displayModeBar: !isCompact && !isTouch,
+      displaylogo: false,
+      responsive: true,
+      scrollZoom: false,
+      modeBarButtonsToRemove: ['lasso2d', 'select2d', 'sendDataToCloud'],
     }
-    const ro = new ResizeObserver(handleResize)
-    ro.observe(el)
+
+    Plotly.react(el, data, mergedLayout, { ...defaultConfig, ...config })
+
+    let rafId = null
+    const handleResize = () => {
+      if (rafId) cancelAnimationFrame(rafId)
+      rafId = requestAnimationFrame(() => {
+        if (el && el.isConnected && el.clientWidth > 0 && el.clientHeight > 0) {
+          try {
+            Plotly.Plots.resize(el)
+          } catch {
+            // ignore transient resize errors during route transitions in Safari
+          }
+        }
+      })
+    }
+
+    let ro = null
+    if (typeof ResizeObserver !== 'undefined') {
+      ro = new ResizeObserver(handleResize)
+      ro.observe(el)
+    }
+    window.addEventListener('orientationchange', handleResize)
 
     return () => {
-      ro.disconnect()
+      if (rafId) cancelAnimationFrame(rafId)
+      if (ro) ro.disconnect()
+      window.removeEventListener('orientationchange', handleResize)
     }
-  }, [data, layout, height, config, isLight])
+  }, [data, layout, height, config, isLight, isCompact])
 
   useEffect(() => {
     const el = containerRef.current
     return () => {
-      if (el) Plotly.purge(el)
+      if (el) {
+        try {
+          Plotly.purge(el)
+        } catch {
+          // ignore
+        }
+      }
     }
   }, [])
 
-  return <div ref={containerRef} className="w-full" style={{ height }} />
+  return <div ref={containerRef} className="w-full min-w-0" style={{ height }} />
 }

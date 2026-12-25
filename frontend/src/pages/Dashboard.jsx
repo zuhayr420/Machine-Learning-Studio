@@ -29,7 +29,7 @@ export default function Dashboard({ health, activeDataset, datasetCount, onNavig
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <PageHeader
         index="01"
         title="Dashboard"
@@ -64,7 +64,7 @@ export default function Dashboard({ health, activeDataset, datasetCount, onNavig
       </section>
 
       <section className="grid grid-cols-1 md:grid-cols-2 divide-y md:divide-y-0 md:divide-x divide-neutral-800 border-b border-neutral-800">
-        <div className="p-8 space-y-4">
+        <div className="p-4 sm:p-6 lg:p-8 space-y-4">
           <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
             Interactive Laboratory
           </div>
@@ -91,7 +91,7 @@ export default function Dashboard({ health, activeDataset, datasetCount, onNavig
           </div>
         </div>
 
-        <div className="p-8 space-y-4">
+        <div className="p-4 sm:p-6 lg:p-8 space-y-4">
           <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
             Module Readiness
           </div>
@@ -107,13 +107,13 @@ export default function Dashboard({ health, activeDataset, datasetCount, onNavig
               <button
                 key={idx}
                 onClick={() => onNavigate(nav)}
-                className="w-full flex items-center justify-between px-4 py-2.5 hover:bg-neutral-950 text-left cursor-pointer"
+                className="w-full flex items-center justify-between gap-3 px-3.5 sm:px-4 py-3 sm:py-2.5 hover:bg-neutral-950 text-left cursor-pointer"
               >
-                <span className="text-neutral-300">
-                  <span className="text-neutral-600 mr-3">{idx}</span>
+                <span className="text-neutral-300 truncate">
+                  <span className="text-neutral-600 mr-2.5 sm:mr-3">{idx}</span>
                   {name}
                 </span>
-                <span className="text-white text-[10px]">{state}</span>
+                <span className="text-white text-[10px] shrink-0">{state}</span>
               </button>
             ))}
           </div>
@@ -121,7 +121,7 @@ export default function Dashboard({ health, activeDataset, datasetCount, onNavig
       </section>
 
       {/* SQLite Recent Experiments */}
-      <section className="p-8 space-y-4">
+      <section className="p-4 sm:p-6 lg:p-8 space-y-4">
         <div className="flex items-center justify-between">
           <div>
             <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
@@ -142,8 +142,8 @@ export default function Dashboard({ health, activeDataset, datasetCount, onNavig
             No experiments logged yet. Run an evaluation or Algorithm Race to persist results.
           </div>
         ) : (
-          <div className="overflow-auto border border-neutral-800">
-            <table className="w-full text-left border-collapse font-mono text-xs tabular-nums">
+          <div className="overflow-auto overscroll-x-contain border border-neutral-800">
+            <table className="w-full text-left border-collapse font-mono text-[11px] sm:text-xs tabular-nums">
               <thead className="border-b border-neutral-800 bg-black">
                 <tr>
                   {['ID', 'Type', 'Algorithm', 'Dataset', 'Task', 'Key Metric', 'Time (ms)', 'Timestamp', ''].map((h) => (

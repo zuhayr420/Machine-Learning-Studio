@@ -51,7 +51,7 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <PageHeader
         index="04"
         title="Algorithm Explorer"
@@ -59,10 +59,10 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
       />
 
       {/* Category Filter Bar */}
-      <div className="flex flex-wrap border-b border-neutral-800 divide-x divide-neutral-800 bg-black">
+      <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap border-b border-neutral-800 divide-x divide-neutral-800 bg-black">
         <button
           onClick={() => setActiveCategory('all')}
-          className={`px-4 py-2.5 text-[11px] font-mono uppercase cursor-pointer ${
+          className={`px-4 py-2.5 text-[11px] font-mono uppercase cursor-pointer shrink-0 whitespace-nowrap ${
             activeCategory === 'all'
               ? 'bg-white text-black font-medium'
               : 'text-neutral-400 hover:text-white'
@@ -76,7 +76,7 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
             <button
               key={key}
               onClick={() => setActiveCategory(key)}
-              className={`px-4 py-2.5 text-[11px] font-mono uppercase cursor-pointer ${
+              className={`px-4 py-2.5 text-[11px] font-mono uppercase cursor-pointer shrink-0 whitespace-nowrap ${
                 activeCategory === key
                   ? 'bg-white text-black font-medium'
                   : 'text-neutral-400 hover:text-white'
@@ -89,14 +89,14 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
       </div>
 
       {error && (
-        <div className="px-8 py-3 border-b border-neutral-800 bg-neutral-950 font-mono text-xs text-white">
+        <div className="px-4 sm:px-8 py-3 border-b border-neutral-800 bg-neutral-950 font-mono text-xs text-white break-words">
           ERROR · {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-neutral-800 flex-1">
         {/* Left: Catalog List */}
-        <div className="xl:col-span-5 divide-y divide-neutral-800 max-h-[calc(100vh-140px)] overflow-auto">
+        <div className="xl:col-span-5 divide-y divide-neutral-800 max-h-[340px] xl:max-h-[calc(100dvh-140px)] overflow-auto">
           {filtered.map((algo) => {
             const isSelected = selectedAlgo?.id === algo.id
             return (
@@ -152,17 +152,17 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
         <div className="xl:col-span-7 divide-y divide-neutral-800">
           {selectedAlgo ? (
             <>
-              <div className="p-8 space-y-5">
+              <div className="p-4 sm:p-6 lg:p-8 space-y-5">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                   <div>
                     <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
                       {categories[selectedAlgo.category] || selectedAlgo.category}
                     </div>
-                    <h2 className="text-xl font-medium text-white mt-1">
+                    <h2 className="text-lg sm:text-xl font-medium text-white mt-1">
                       {selectedAlgo.name}
                     </h2>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {selectedAlgo.playground_id && (
                       <button
                         onClick={() => onOpenPlayground(selectedAlgo.playground_id)}
@@ -191,23 +191,23 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
                   {selectedAlgo.description}
                 </p>
 
-                <div className="border border-neutral-800 p-5 bg-black">
+                <div className="border border-neutral-800 p-4 sm:p-5 bg-black overflow-hidden">
                   <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 mb-3">
                     Core Mathematical Objective
                   </div>
                   <MathFormula latex={selectedAlgo.formula} display={true} />
                 </div>
 
-                <div className="grid grid-cols-3 divide-x divide-neutral-800 border border-neutral-800 font-mono text-xs">
-                  <div className="p-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-neutral-800 border border-neutral-800 font-mono text-xs">
+                  <div className="p-3.5 min-w-0">
                     <div className="text-[10px] text-neutral-500 uppercase">Registry ID</div>
-                    <div className="text-white mt-1">{selectedAlgo.id}</div>
+                    <div className="text-white mt-1 truncate">{selectedAlgo.id}</div>
                   </div>
-                  <div className="p-3.5">
+                  <div className="p-3.5 min-w-0">
                     <div className="text-[10px] text-neutral-500 uppercase">Complexity</div>
-                    <div className="text-white mt-1">{selectedAlgo.complexity}</div>
+                    <div className="text-white mt-1 break-words">{selectedAlgo.complexity}</div>
                   </div>
-                  <div className="p-3.5">
+                  <div className="p-3.5 min-w-0">
                     <div className="text-[10px] text-neutral-500 uppercase">Active Dataset</div>
                     <div className="text-white mt-1 truncate">{activeDataset?.name || '—'}</div>
                   </div>
@@ -215,7 +215,7 @@ export default function AlgorithmExplorer({ activeDataset, onOpenPlayground }) {
               </div>
 
               {runResult && (
-                <div className="p-8 space-y-5">
+                <div className="p-4 sm:p-6 lg:p-8 space-y-5">
                   <div className="flex items-center justify-between">
                     <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
                       Execution Result

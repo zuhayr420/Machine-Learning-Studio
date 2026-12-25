@@ -84,7 +84,7 @@ export default function AlgorithmRace({ activeDataset }) {
     task === 'regression' ? 'r2' : task === 'clustering' ? 'silhouette' : 'accuracy'
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <PageHeader
         index="06"
         title="Algorithm Race & Evaluation"
@@ -93,7 +93,7 @@ export default function AlgorithmRace({ activeDataset }) {
           <button
             onClick={handleRunRace}
             disabled={loading || selectedIds.length === 0}
-            className="inline-flex items-center gap-2 px-5 py-2 bg-white text-black hover:bg-neutral-200 text-xs font-mono uppercase tracking-wider cursor-pointer disabled:opacity-50"
+            className="inline-flex items-center gap-2 px-5 py-2.5 sm:py-2 bg-white text-black hover:bg-neutral-200 text-xs font-mono uppercase tracking-wider cursor-pointer disabled:opacity-50"
           >
             <Flag className="w-3.5 h-3.5" />
             {loading ? 'Racing...' : `Launch Race (${selectedIds.length})`}
@@ -102,27 +102,29 @@ export default function AlgorithmRace({ activeDataset }) {
       />
 
       {/* Task tabs */}
-      <div className="flex border-b border-neutral-800 divide-x divide-neutral-800 bg-black">
-        {['classification', 'regression', 'clustering'].map((t) => (
-          <button
-            key={t}
-            onClick={() => {
-              setTask(t)
-              setSelectedIds(TASK_DEFAULTS[t])
-              setRaceResult(null)
-              setFocusedResult(null)
-            }}
-            className={`px-5 py-2.5 text-[11px] font-mono uppercase cursor-pointer ${
-              task === t
-                ? 'bg-white text-black font-medium'
-                : 'text-neutral-400 hover:text-white'
-            }`}
-          >
-            {t}
-          </button>
-        ))}
-        <div className="ml-auto flex items-center gap-3 px-5 font-mono text-xs text-neutral-400">
-          <span>Test Split</span>
+      <div className="flex flex-col sm:flex-row sm:items-center border-b border-neutral-800 bg-black">
+        <div className="flex flex-nowrap overflow-x-auto no-scrollbar divide-x divide-neutral-800 border-b sm:border-b-0 sm:border-r border-neutral-800">
+          {['classification', 'regression', 'clustering'].map((t) => (
+            <button
+              key={t}
+              onClick={() => {
+                setTask(t)
+                setSelectedIds(TASK_DEFAULTS[t])
+                setRaceResult(null)
+                setFocusedResult(null)
+              }}
+              className={`px-4 sm:px-5 py-2.5 text-[11px] font-mono uppercase cursor-pointer shrink-0 whitespace-nowrap flex-1 sm:flex-none ${
+                task === t
+                  ? 'bg-white text-black font-medium'
+                  : 'text-neutral-400 hover:text-white'
+              }`}
+            >
+              {t}
+            </button>
+          ))}
+        </div>
+        <div className="sm:ml-auto flex items-center gap-3 px-4 sm:px-5 py-2.5 sm:py-0 font-mono text-xs text-neutral-400">
+          <span className="shrink-0">Test Split</span>
           <input
             type="range"
             min={0.1}
@@ -130,21 +132,21 @@ export default function AlgorithmRace({ activeDataset }) {
             step={0.05}
             value={testSize}
             onChange={(e) => setTestSize(Number(e.target.value))}
-            className="w-24"
+            className="flex-1 sm:w-24"
           />
-          <span className="text-white tabular-nums">{Math.round(testSize * 100)}%</span>
+          <span className="text-white tabular-nums shrink-0">{Math.round(testSize * 100)}%</span>
         </div>
       </div>
 
       {error && (
-        <div className="px-8 py-3 border-b border-neutral-800 bg-neutral-950 font-mono text-xs text-white">
+        <div className="px-4 sm:px-8 py-3 border-b border-neutral-800 bg-neutral-950 font-mono text-xs text-white break-words">
           ERROR · {error}
         </div>
       )}
 
       <div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-neutral-800 flex-1">
         {/* Left: Model Selector */}
-        <div className="xl:col-span-3 p-5 space-y-3">
+        <div className="xl:col-span-3 p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between text-[10px] font-mono uppercase tracking-widest text-neutral-500">
             <span>Contenders ({selectedIds.length})</span>
             <button
@@ -154,7 +156,7 @@ export default function AlgorithmRace({ activeDataset }) {
               All
             </button>
           </div>
-          <div className="border border-neutral-800 divide-y divide-neutral-800 max-h-[540px] overflow-auto">
+          <div className="border border-neutral-800 divide-y divide-neutral-800 max-h-[260px] xl:max-h-[540px] overflow-auto">
             {candidates.map((algo) => {
               const checked = selectedIds.includes(algo.id)
               return (
@@ -169,7 +171,7 @@ export default function AlgorithmRace({ activeDataset }) {
                     type="checkbox"
                     checked={checked}
                     onChange={() => toggleAlgo(algo.id)}
-                    className="accent-white w-3.5 h-3.5 shrink-0"
+                    className="accent-white w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"
                   />
                 </label>
               )
@@ -178,26 +180,26 @@ export default function AlgorithmRace({ activeDataset }) {
         </div>
 
         {/* Right: Results & Diagnostics */}
-        <div className="xl:col-span-9 divide-y divide-neutral-800">
+        <div className="xl:col-span-9 divide-y divide-neutral-800 min-w-0">
           {!raceResult ? (
-            <div className="p-16 text-center font-mono text-xs text-neutral-500">
-              Select algorithms on the left and click <span className="text-white">Launch Race</span> to execute a side-by-side benchmark.
+            <div className="p-8 sm:p-16 text-center font-mono text-xs text-neutral-500">
+              Select algorithms and click <span className="text-white">Launch Race</span> to execute a side-by-side benchmark.
             </div>
           ) : (
             <>
               {/* Leaderboard Table */}
-              <div className="p-6 space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="p-4 sm:p-6 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
-                    Side-by-Side Comparison · Click a row to inspect diagnostics
+                    Side-by-Side Comparison · Tap a row to inspect diagnostics
                   </div>
                   <div className="inline-flex items-center gap-1.5 text-[10px] font-mono uppercase text-white">
                     <Trophy className="w-3 h-3" />
                     Winner Saved to SQLite
                   </div>
                 </div>
-                <div className="overflow-auto border border-neutral-800">
-                  <table className="w-full text-left border-collapse font-mono text-xs tabular-nums">
+                <div className="overflow-auto overscroll-x-contain border border-neutral-800">
+                  <table className="w-full text-left border-collapse font-mono text-[11px] sm:text-xs tabular-nums">
                     <thead className="border-b border-neutral-800 bg-black">
                       <tr>
                         <th className="px-3 py-2 text-[10px] uppercase text-neutral-500 border-r border-neutral-800 font-normal">
@@ -304,7 +306,7 @@ export default function AlgorithmRace({ activeDataset }) {
 
               {/* Focused Model Diagnostics */}
               {focusedResult && (
-                <div className="p-6 space-y-4">
+                <div className="p-4 sm:p-6 space-y-4">
                   <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
                     Detailed Diagnostics · {focusedResult.name}
                   </div>

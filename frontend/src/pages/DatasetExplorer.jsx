@@ -117,7 +117,7 @@ export default function DatasetExplorer({ activeDataset, onDatasetChange }) {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <PageHeader
         index="02"
         title="Dataset Explorer"
@@ -144,13 +144,13 @@ export default function DatasetExplorer({ activeDataset, onDatasetChange }) {
       />
 
       {error && (
-        <div className="px-8 py-3 border-b border-neutral-800 bg-neutral-950 font-mono text-xs text-white">
+        <div className="px-4 sm:px-8 py-3 border-b border-neutral-800 bg-neutral-950 font-mono text-xs text-white break-words">
           ERROR · {error}
         </div>
       )}
 
       {/* Top stats strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-5 divide-x divide-y lg:divide-y-0 divide-neutral-800 border-b border-neutral-800">
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-x divide-y lg:divide-y-0 divide-neutral-800 border-b border-neutral-800">
         <StatCell
           label="Rows"
           value={activeDataset?.shape?.rows ?? '—'}
@@ -180,11 +180,11 @@ export default function DatasetExplorer({ activeDataset, onDatasetChange }) {
       <div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-neutral-800 border-b border-neutral-800">
         {/* Left: Catalog + Generator */}
         <div className="xl:col-span-4 divide-y divide-neutral-800">
-          <div className="p-5">
+          <div className="p-4 sm:p-5">
             <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 mb-3">
               Dataset Catalog ({catalog.length})
             </div>
-            <div className="divide-y divide-neutral-800 border border-neutral-800 max-h-[380px] overflow-auto">
+            <div className="divide-y divide-neutral-800 border border-neutral-800 max-h-[300px] xl:max-h-[380px] overflow-auto">
               {catalog.map((ds) => {
                 const isActive = ds.id === activeDataset?.id
                 return (
@@ -227,7 +227,7 @@ export default function DatasetExplorer({ activeDataset, onDatasetChange }) {
           </div>
 
           {/* Synthetic Generator */}
-          <div className="p-5 space-y-4">
+          <div className="p-4 sm:p-5 space-y-4">
             <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
               Synthetic Generator
             </div>
@@ -236,7 +236,7 @@ export default function DatasetExplorer({ activeDataset, onDatasetChange }) {
                 <button
                   key={k.id}
                   onClick={() => setSynthKind(k.id)}
-                  className={`py-2 text-[11px] font-mono uppercase cursor-pointer transition-colors ${
+                  className={`py-2.5 sm:py-2 text-[10px] sm:text-[11px] font-mono uppercase cursor-pointer transition-colors ${
                     synthKind === k.id
                       ? 'bg-white text-black font-medium'
                       : 'bg-black text-neutral-400 hover:text-white'
@@ -312,8 +312,8 @@ export default function DatasetExplorer({ activeDataset, onDatasetChange }) {
 
         {/* Right: Distribution & Column Schema */}
         <div className="xl:col-span-8 divide-y divide-neutral-800">
-          <div className="p-6 space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="p-4 sm:p-6 space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
               <div>
                 <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
                   Feature Distribution
@@ -323,11 +323,11 @@ export default function DatasetExplorer({ activeDataset, onDatasetChange }) {
                 </div>
               </div>
 
-              <div className="flex items-center gap-3">
+              <div className="flex flex-wrap items-center gap-3">
                 <select
                   value={selectedColumn}
                   onChange={(e) => setSelectedColumn(e.target.value)}
-                  className="bg-black border border-neutral-800 text-white text-xs font-mono px-3 py-1.5 focus:outline-none focus:border-white"
+                  className="flex-1 sm:flex-none min-w-[160px] bg-black border border-neutral-800 text-white text-xs font-mono px-3 py-2 sm:py-1.5 focus:outline-none focus:border-white"
                 >
                   {(activeDataset?.columns || []).map((c) => (
                     <option key={c.name} value={c.name}>
@@ -356,11 +356,11 @@ export default function DatasetExplorer({ activeDataset, onDatasetChange }) {
             <DistributionChart distribution={distribution} height={270} />
           </div>
 
-          <div className="p-6 space-y-3">
+          <div className="p-4 sm:p-6 space-y-3">
             <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
               Column Schema & Summary Statistics
             </div>
-            <div className="overflow-auto border border-neutral-800 max-h-72">
+            <div className="overflow-auto overscroll-x-contain border border-neutral-800 max-h-72">
               <table className="w-full text-left border-collapse font-mono text-xs tabular-nums">
                 <thead className="sticky top-0 bg-black border-b border-neutral-800">
                   <tr>
@@ -411,7 +411,7 @@ export default function DatasetExplorer({ activeDataset, onDatasetChange }) {
       </div>
 
       {/* 20-Row Preview */}
-      <section className="p-6 space-y-3">
+      <section className="p-4 sm:p-6 space-y-3">
         <div className="flex items-center justify-between">
           <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
             Data Preview (First 20 Rows)

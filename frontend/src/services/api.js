@@ -1,4 +1,9 @@
-const API_BASE = 'http://127.0.0.1:8000'
+const defaultHost =
+  typeof window !== 'undefined' &&
+  (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+    ? window.location.hostname
+    : '127.0.0.1'
+const API_BASE = import.meta.env.VITE_API_BASE || `http://${defaultHost}:8000`
 
 async function request(path, options = {}) {
   const res = await fetch(`${API_BASE}${path}`, options)

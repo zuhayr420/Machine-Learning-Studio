@@ -56,17 +56,17 @@ export default function DistributionChart({ distribution, height = 280 }) {
     <div className="border border-neutral-800 bg-black">
       <PlotlyChart data={[trace]} layout={layout} height={height} />
       <div className="grid grid-cols-3 divide-x divide-neutral-800 border-t border-neutral-800 font-mono text-xs tabular-nums">
-        <div className="px-4 py-2.5">
+        <div className="px-3 py-2 sm:px-4 sm:py-2.5 min-w-0">
           <div className="text-[10px] uppercase tracking-widest text-neutral-500">Min</div>
-          <div className="text-white mt-0.5">{distribution.stats?.min ?? '—'}</div>
+          <div className="text-white mt-0.5 truncate">{distribution.stats?.min ?? '—'}</div>
         </div>
-        <div className="px-4 py-2.5">
+        <div className="px-3 py-2 sm:px-4 sm:py-2.5 min-w-0">
           <div className="text-[10px] uppercase tracking-widest text-neutral-500">Median</div>
-          <div className="text-white mt-0.5">{distribution.stats?.median ?? '—'}</div>
+          <div className="text-white mt-0.5 truncate">{distribution.stats?.median ?? '—'}</div>
         </div>
-        <div className="px-4 py-2.5">
+        <div className="px-3 py-2 sm:px-4 sm:py-2.5 min-w-0">
           <div className="text-[10px] uppercase tracking-widest text-neutral-500">Max</div>
-          <div className="text-white mt-0.5">{distribution.stats?.max ?? '—'}</div>
+          <div className="text-white mt-0.5 truncate">{distribution.stats?.max ?? '—'}</div>
         </div>
       </div>
     </div>

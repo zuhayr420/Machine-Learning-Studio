@@ -72,7 +72,7 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
   const allCols = (activeDataset?.columns || []).map((c) => c.name)
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <PageHeader
         index="03"
         title="Preprocessing Studio"
@@ -110,13 +110,13 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
       />
 
       {error && (
-        <div className="px-8 py-3 border-b border-neutral-800 bg-neutral-950 font-mono text-xs text-white">
+        <div className="px-4 sm:px-8 py-3 border-b border-neutral-800 bg-neutral-950 font-mono text-xs text-white break-words">
           ERROR · {error}
         </div>
       )}
 
       {/* Diff summary strip */}
-      <section className="grid grid-cols-2 lg:grid-cols-5 divide-x divide-y lg:divide-y-0 divide-neutral-800 border-b border-neutral-800">
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 divide-x divide-y lg:divide-y-0 divide-neutral-800 border-b border-neutral-800">
         <StatCell
           label="Rows Delta"
           value={
@@ -164,7 +164,7 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
         {/* Controls Column */}
         <div className="xl:col-span-4 divide-y divide-neutral-800">
           {/* Missing values */}
-          <div className="p-5 space-y-3">
+          <div className="p-4 sm:p-5 space-y-3">
             <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
               01 · Missing Value Handling
             </div>
@@ -173,7 +173,7 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
                 <button
                   key={m}
                   onClick={() => setConfig((c) => ({ ...c, missing_strategy: m }))}
-                  className={`py-2 text-[10px] font-mono uppercase cursor-pointer ${
+                  className={`py-2.5 sm:py-2 text-[9px] sm:text-[10px] font-mono uppercase cursor-pointer ${
                     config.missing_strategy === m
                       ? 'bg-white text-black font-medium'
                       : 'bg-black text-neutral-400 hover:text-white'
@@ -197,7 +197,7 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
           </div>
 
           {/* Encoding & Scaling */}
-          <div className="p-5 space-y-4">
+          <div className="p-4 sm:p-5 space-y-4">
             <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
               02 · Encoding & Feature Scaling
             </div>
@@ -253,7 +253,7 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
           </div>
 
           {/* Outliers */}
-          <div className="p-5 space-y-3">
+          <div className="p-4 sm:p-5 space-y-3">
             <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
               03 · Outlier Detection
             </div>
@@ -317,7 +317,7 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
           </div>
 
           {/* Target & Feature Selection + Split */}
-          <div className="p-5 space-y-4">
+          <div className="p-4 sm:p-5 space-y-4">
             <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
               04 · Columns & Train-Test Split
             </div>
@@ -360,7 +360,7 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
                     return (
                       <label
                         key={col}
-                        className="flex items-center justify-between px-3 py-1.5 font-mono text-xs cursor-pointer hover:bg-neutral-950"
+                        className="flex items-center justify-between px-3 py-2.5 sm:py-1.5 font-mono text-xs cursor-pointer hover:bg-neutral-950"
                       >
                         <span className={checked ? 'text-white' : 'text-neutral-500'}>
                           {col}
@@ -369,7 +369,7 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
                           type="checkbox"
                           checked={checked}
                           onChange={() => toggleFeature(col)}
-                          className="accent-white w-3.5 h-3.5"
+                          className="accent-white w-4 h-4 sm:w-3.5 sm:h-3.5 shrink-0"
                         />
                       </label>
                     )
@@ -402,7 +402,7 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
         {/* Right: Execution Log & Before/After Preview */}
         <div className="xl:col-span-8 divide-y divide-neutral-800">
           {result?.steps_applied?.length > 0 && (
-            <div className="p-6 space-y-2.5">
+            <div className="p-4 sm:p-6 space-y-2.5">
               <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
                 Pipeline Execution Log {result.committed ? '· COMMITTED AS ACTIVE' : '· PREVIEW ONLY'}
               </div>
@@ -419,8 +419,8 @@ export default function PreprocessingStudio({ activeDataset, onDatasetChange }) 
             </div>
           )}
 
-          <div className="p-6 space-y-4">
-            <div className="flex items-center justify-between">
+          <div className="p-4 sm:p-6 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
                 Dataset Preview Diff
               </div>

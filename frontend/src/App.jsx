@@ -84,14 +84,14 @@ export default function App() {
   }
 
   return (
-    <div className="flex min-h-screen bg-black text-white">
+    <div className="flex flex-col lg:flex-row min-h-screen min-h-[100dvh] bg-black text-white">
       <Sidebar
         activePage={activePage}
         onNavigate={setActivePage}
         health={health}
         activeDatasetName={activeDataset?.name}
       />
-      <main className="flex-1 min-w-0 bg-black">
+      <main className="flex-1 min-w-0 w-full overflow-x-clip bg-black safe-pb">
         <AnimatePresence mode="wait">
           <motion.div
             key={activePage}

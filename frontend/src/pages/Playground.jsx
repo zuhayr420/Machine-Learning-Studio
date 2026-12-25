@@ -850,7 +850,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
   }
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-full">
       <PageHeader
         index="05"
         title="Interactive Playground"
@@ -858,12 +858,12 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
       />
 
       {/* Algorithm Selector Tabs */}
-      <div className="flex flex-wrap border-b border-neutral-800 divide-x divide-neutral-800 bg-black">
+      <div className="flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap border-b border-neutral-800 divide-x divide-neutral-800 bg-black">
         {PLAYGROUND_ALGOS.map((a) => (
           <button
             key={a.id}
             onClick={() => setAlgoId(a.id)}
-            className={`px-4 py-2.5 text-[11px] font-mono uppercase cursor-pointer ${
+            className={`px-4 py-2.5 text-[11px] font-mono uppercase cursor-pointer shrink-0 whitespace-nowrap ${
               algoId === a.id
                 ? 'bg-white text-black font-medium'
                 : 'text-neutral-400 hover:text-white'
@@ -875,7 +875,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
       </div>
 
       {/* Playback Controls Toolbar */}
-      <div className="px-6 py-3.5 border-b border-neutral-800 flex flex-wrap items-center justify-between gap-4 bg-black">
+      <div className="px-4 sm:px-6 py-3 sm:py-3.5 border-b border-neutral-800 flex flex-wrap items-center justify-between gap-3 sm:gap-4 bg-black">
         <div className="flex items-center gap-1.5">
           <button
             onClick={() => {
@@ -883,7 +883,8 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               setStepIdx(0)
             }}
             title="Reset"
-            className="p-2 border border-neutral-800 text-neutral-300 hover:border-white hover:text-white cursor-pointer"
+            aria-label="Reset"
+            className="p-2.5 sm:p-2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center border border-neutral-800 text-neutral-300 hover:border-white hover:text-white cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
           </button>
@@ -893,7 +894,8 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               setStepIdx((p) => Math.max(0, p - 1))
             }}
             title="Previous Step"
-            className="p-2 border border-neutral-800 text-neutral-300 hover:border-white hover:text-white cursor-pointer"
+            aria-label="Previous step"
+            className="p-2.5 sm:p-2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center border border-neutral-800 text-neutral-300 hover:border-white hover:text-white cursor-pointer"
           >
             <SkipBack className="w-3.5 h-3.5" />
           </button>
@@ -902,7 +904,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               if (stepIdx >= maxStep) setStepIdx(0)
               setPlaying((p) => !p)
             }}
-            className="inline-flex items-center gap-1.5 px-4 py-2 bg-white text-black hover:bg-neutral-200 text-xs font-mono uppercase cursor-pointer"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2 min-h-[40px] sm:min-h-0 bg-white text-black hover:bg-neutral-200 text-xs font-mono uppercase cursor-pointer"
           >
             {playing ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             {playing ? 'Pause' : 'Start'}
@@ -913,13 +915,14 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               setStepIdx((p) => Math.min(maxStep, p + 1))
             }}
             title="Next Step"
-            className="p-2 border border-neutral-800 text-neutral-300 hover:border-white hover:text-white cursor-pointer"
+            aria-label="Next step"
+            className="p-2.5 sm:p-2 min-w-[40px] min-h-[40px] sm:min-w-0 sm:min-h-0 flex items-center justify-center border border-neutral-800 text-neutral-300 hover:border-white hover:text-white cursor-pointer"
           >
             <SkipForward className="w-3.5 h-3.5" />
           </button>
         </div>
 
-        <div className="flex items-center gap-3 flex-1 max-w-md font-mono text-xs">
+        <div className="order-3 w-full sm:order-none sm:flex-1 sm:max-w-md flex items-center gap-3 font-mono text-xs">
           <span className="text-neutral-500 uppercase whitespace-nowrap">Step</span>
           <input
             type="range"
@@ -932,7 +935,7 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
             }}
             className="w-full"
           />
-          <span className="text-white tabular-nums w-16 text-right">
+          <span className="text-white tabular-nums w-14 sm:w-16 text-right shrink-0">
             {stepIdx}/{maxStep}
           </span>
         </div>
@@ -946,14 +949,14 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
             step={20}
             value={860 - speedMs}
             onChange={(e) => setSpeedMs(860 - Number(e.target.value))}
-            className="w-24"
+            className="w-20 sm:w-24"
           />
-          <span className="text-neutral-300 tabular-nums w-14 text-right">{speedMs}ms</span>
+          <span className="text-neutral-300 tabular-nums w-12 sm:w-14 text-right">{speedMs}ms</span>
         </div>
       </div>
 
       {error && (
-        <div className="px-8 py-3 border-b border-neutral-800 bg-neutral-950 font-mono text-xs text-white">
+        <div className="px-4 sm:px-8 py-3 border-b border-neutral-800 bg-neutral-950 font-mono text-xs text-white break-words">
           ERROR · {error}
         </div>
       )}
@@ -961,8 +964,8 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
       {/* Main Workspace */}
       <div className="grid grid-cols-1 xl:grid-cols-12 divide-y xl:divide-y-0 xl:divide-x divide-neutral-800 flex-1">
         {/* Visualizations */}
-        <div className="xl:col-span-8 divide-y divide-neutral-800">
-          <div className="p-4">
+        <div className="xl:col-span-8 divide-y divide-neutral-800 min-w-0">
+          <div className="p-2.5 sm:p-4">
             {loading ? (
               <div className="h-[340px] flex items-center justify-center font-mono text-xs text-neutral-500">
                 Computing step-by-step trace...
@@ -971,24 +974,24 @@ export default function Playground({ initialAlgo = 'linear_regression' }) {
               renderPrimaryChart()
             )}
           </div>
-          <div className="p-0">{renderSecondaryChart()}</div>
+          <div className="p-0 min-w-0">{renderSecondaryChart()}</div>
         </div>
 
         {/* Live Mathematical Lab + Parameters */}
-        <div className="xl:col-span-4 divide-y divide-neutral-800">
-          <div className="p-6 space-y-4">
-            <div className="flex items-center justify-between">
+        <div className="xl:col-span-4 divide-y divide-neutral-800 min-w-0">
+          <div className="p-4 sm:p-6 space-y-4">
+            <div className="flex items-center justify-between gap-2">
               <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
                 Live Mathematical Laboratory
               </div>
-              <div className="text-[10px] font-mono text-white tabular-nums">
+              <div className="text-[10px] font-mono text-white tabular-nums shrink-0">
                 {step?.label || '—'}
               </div>
             </div>
             {renderMathLab()}
           </div>
 
-          <div className="p-6 space-y-4">
+          <div className="p-4 sm:p-6 space-y-4">
             <div className="text-[10px] font-mono uppercase tracking-widest text-neutral-500">
               Hyperparameters
             </div>

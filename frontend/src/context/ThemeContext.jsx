@@ -19,6 +19,14 @@ export function ThemeProvider({ children }) {
     } else {
       root.classList.remove('dark')
     }
+    const themeColorMeta = document.querySelector('meta[name="theme-color"]')
+    if (themeColorMeta) {
+      themeColorMeta.setAttribute('content', theme === 'dark' ? '#000000' : '#ffffff')
+    }
+    const statusBarMeta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]')
+    if (statusBarMeta) {
+      statusBarMeta.setAttribute('content', theme === 'dark' ? 'black-translucent' : 'default')
+    }
     try {
       localStorage.setItem('ml-studio-theme', theme)
     } catch {

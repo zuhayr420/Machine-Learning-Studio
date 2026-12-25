@@ -32,7 +32,12 @@ export default function NetworkGraph({ architecture = [2, 6, 4, 1], weights = []
 
   return (
     <div className="bg-black w-full flex items-center justify-center overflow-hidden">
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full" style={{ maxHeight: height }}>
+      <svg
+        viewBox={`0 0 ${width} ${height}`}
+        preserveAspectRatio="xMidYMid meet"
+        className="w-full h-auto block"
+        style={{ maxHeight: height }}
+      >
         {/* Connections */}
         {weights.map((mat, lIdx) => {
           const fromNodes = positions[lIdx] || []
